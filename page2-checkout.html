@@ -1,0 +1,2746 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ahmed Mourshedy | السلة/الدفع</title>
+  <link rel="stylesheet" href="./dist/output.css" />
+  <style>
+    .checkout-compact {
+      --checkout-sticky-top: clamp(84px, 12vh, 120px);
+    }
+    .checkout-compact .checkout-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      grid-template-areas: "center right";
+      gap: 16px;
+      align-items: start;
+    }
+    .checkout-compact .checkout-aside {
+      height: auto;
+    }
+    .checkout-compact .checkout-aside-right {
+      grid-area: right;
+      position: sticky;
+      top: var(--checkout-sticky-top);
+      align-self: start;
+    }
+    .checkout-compact .checkout-center {
+      grid-area: center;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+    @media (max-width: 1200px) {
+      .checkout-compact .checkout-shell {
+        grid-template-columns: 1fr;
+        grid-template-areas: "right" "center";
+      }
+      .checkout-compact .checkout-aside-right {
+        position: static;
+      }
+    }
+    @media (max-width: 640px) {
+      .checkout-compact .note-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkout-compact .checkout-container {
+      padding: 1.25rem;
+      max-width: min(96vw, 1760px);
+      width: 100%;
+    }
+
+    .checkout-compact .input-base {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .checkout-compact input.input-base,
+    .checkout-compact select.input-base {
+      height: 34px;
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+    .checkout-compact textarea.input-base {
+      min-height: 72px;
+    }
+
+    .checkout-compact .btn-primary,
+    .checkout-compact .btn-secondary,
+    .checkout-compact .btn-danger {
+      padding: 0.3rem 0.6rem;
+      font-size: 11px;
+    }
+
+    .checkout-compact .card-base > .p-4 {
+      padding: 0.75rem;
+    }
+    .checkout-compact .card-base > .p-3,
+    .checkout-compact .card-base > .p-3\.5 {
+      padding: 0.6rem 0.75rem;
+    }
+
+    .checkout-compact .summary-grid {
+      gap: 0.5rem;
+    }
+    .checkout-compact .summary-grid > div {
+      padding: 0.5rem 0.6rem;
+    }
+
+    .checkout-compact .settings-section .settings-grid {
+      gap: 0.75rem;
+    }
+    .checkout-compact .settings-section .section-divider {
+      margin: 0.5rem 0;
+    }
+    .checkout-compact .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.25rem 0.75rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .checkout-compact .items-table-wrap {
+      max-height: 520px;
+      overflow: auto;
+      position: relative;
+      max-width: 100%;
+    }
+    .checkout-compact .items-table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 2;
+    }
+    .checkout-compact .items-table-wrap td,
+    .checkout-compact .items-table-wrap th {
+      padding: 0.45rem;
+    }
+
+    .checkout-compact .line-summary {
+      padding: 0.45rem;
+      font-size: 11px;
+    }
+
+    .checkout-compact .seller-table-wrap {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .checkout-compact .price-list-wrap {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .checkout-compact .analysis-wrap {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .checkout-compact .seller-breakdown-wrap {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .checkout-compact .payment-grid-wrap {
+      gap: 1rem;
+    }
+    .checkout-compact .payment-grid {
+      gap: 0.5rem;
+    }
+    .checkout-compact details > summary {
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+
+<body class="bg-bg text-text min-h-screen checkout-compact">
+  <div class="container max-w-7xl mx-auto p-6 checkout-container">
+    <div class="checkout-shell">
+      <!-- Summary -->
+      <section class="card-base h-fit checkout-aside checkout-aside-right">
+          <div
+            class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+            <h2 class="font-bold text-sm m-0">ملخص + تحقق مالي</h2>
+            <div class="flex gap-2 flex-wrap">
+              <span class="chip text-[11px]" id="pillCheck">تحقق: ...</span>
+              <span class="chip text-[11px]"><strong>CSV</strong> Items + Summary</span>
+            </div>
+          </div>
+          <div class="p-4 flex flex-col gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 summary-grid">
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">إجمالي المنتجات بعد الخصومات (Gross)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_prodGross">0</div>
+              </div>
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">إجمالي العمولة بعد كوبون السلة</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_commGross">0</div>
+              </div>
+
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">المجموع الفرعي للمنتجات (Net) <span class="text-[10px]">(بدون ضريبة/عمولة)</span></div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_prodSubNet">0</div>
+              </div>
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">ضريبة المنتجات (VAT) <span class="text-[10px]">(بدون عمولة)</span></div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_prodVat">0</div>
+              </div>
+
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">Subtotal (Net)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_subNet">0</div>
+              </div>
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">VAT Total</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_vatTotal">0</div>
+              </div>
+
+              <div
+                class="col-span-1 sm:col-span-2 border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">إجمالي سلة التسوق (بدون الشحن)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_totalGross">0</div>
+              </div>
+              <div
+                class="col-span-1 sm:col-span-2 border border-accent/20 rounded-xl p-3 bg-accent/5 shadow-sm flex flex-col gap-1 relative overflow-hidden">
+                <div class="text-[11px] text-muted z-10">إجمالي ما يدفعه العميل (شامل الشحن والرسوم)</div>
+                <div class="font-mono text-lg font-bold text-accent dir-ltr text-right z-10" id="k_grandTotal">0</div>
+              </div>
+
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">خصم كوبون السلة (Gross)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_couponDisc">0</div>
+              </div>
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">خصم كوبون المنتج (Gross)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_merchantCouponDisc">0</div>
+              </div>
+              <div
+                class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-muted">فاتورة العمولة والشحن (Gross)</div>
+                <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_invCommShip">0</div>
+              </div>
+
+              <div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-yellow-700">العمولة المنتظرة (Pending)</div>
+                <div class="font-mono text-sm font-bold text-yellow-800 dir-ltr text-right" id="k_pendingComm">0</div>
+              </div>
+              <div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/50 shadow-sm flex flex-col gap-1">
+                <div class="text-[11px] text-yellow-700">مستحقات التجار المعلقة (Pending)</div>
+                <div class="font-mono text-sm font-bold text-yellow-800 dir-ltr text-right" id="k_pendingSeller">0</div>
+              </div>
+            </div>
+
+            <div class="h-px bg-border my-1"></div>
+            <div class="text-xs text-muted leading-relaxed bg-orange-50/50 p-2.5 rounded border border-orange-100">
+              ✅ تحقق أساسي: <span class="font-mono">Subtotal(Net) + VAT Total = Total(Gross)</span><br />
+              (يدفع العميل = سعر التاجر + العمولة).
+            </div>
+          </div>
+      </section>
+
+      <main class="checkout-center">
+    <!-- Items -->
+    <section class="card-base mt-2">
+      <div
+        class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-gray-50 to-white border-b border-border">
+        <h2 class="font-bold text-sm m-0">بنود السلة (Products)</h2>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn-primary py-1.5 px-3 text-xs" id="btnAddItem"><i class="ph ph-plus-circle"></i> إضافة
+            منتج</button>
+          <button class="btn-secondary py-1.5 px-3 text-xs" id="btnCommissionInput"><i class="ph ph-keyboard"></i>
+            إدخال أسعار شامل العمولة</button>
+          <button class="btn-secondary py-1.5 px-3 text-xs" id="btnImportItems"><i class="ph ph-upload-simple"></i>
+            استيراد Excel/CSV</button>
+          <input id="itemsFile" type="file" class="hidden" accept=".csv,.xlsx" />
+        </div>
+      </div>
+      <div class="p-4 flex flex-col gap-4">
+        <section id="commissionInputCard" class="border border-border rounded-2xl overflow-hidden bg-white shadow-none hidden">
+          <div class="bg-gray-50/80 p-3 border-b border-border flex justify-between items-center">
+            <h2 class="font-bold text-xs">إدخال أسعار شامل العمولة</h2>
+            <div class="text-[10px] text-muted">افصل الأرقام بـ * أو سطر جديد</div>
+          </div>
+          <div class="p-3 flex flex-col gap-3">
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2 items-start">
+              <textarea id="commissionInput" class="input-base text-xs" rows="3"
+                placeholder="مثال: 100 * 115 * 230.5"></textarea>
+              <div class="flex flex-col gap-2">
+                <label class="text-[11px] text-muted">التاجر الافتراضي</label>
+                <select id="commissionInputSeller" class="input-base h-9 text-xs"></select>
+                <label class="text-[11px] text-muted mt-1">الخصم (اختياري)</label>
+                <select id="commissionInputDiscType" class="input-base h-9 text-xs">
+                  <option value="none" selected>بدون</option>
+                  <option value="percent">نسبة %</option>
+                  <option value="fixed">مبلغ ثابت</option>
+                </select>
+                <input id="commissionInputDiscValue" class="input-base h-9 text-xs" inputmode="decimal" type="text"
+                  placeholder="قيمة الخصم" />
+                <input id="commissionInputDiscCap" class="input-base h-9 text-xs" inputmode="decimal" type="text"
+                  placeholder="حد أقصى للخصم (اختياري)" />
+                <label class="inline-flex items-center gap-2 text-[11px] text-muted">
+                  <input id="commissionInputAddItems" type="checkbox" checked />
+                  إضافة كبنود في السلة
+                </label>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="btn-primary py-1.5 px-3 text-xs" id="btnApplyCommissionInput"><i class="ph ph-plus"></i>
+                إدخال الأسعار</button>
+              <button class="btn-secondary py-1.5 px-3 text-xs" id="btnClearCommissionInput"><i class="ph ph-eraser"></i>
+                مسح</button>
+              <span class="text-[11px] text-muted" id="commissionInputMeta"></span>
+            </div>
+            <div class="text-[11px] text-muted">السعر المُدخل = شامل العمولة قبل الخصم.</div>
+            <div class="text-[11px] text-muted">يتم احتساب الخصم على سعر التاجر ثم إعادة حساب شامل العمولة بعد الخصم.</div>
+            <div id="commissionInputResults"></div>
+          </div>
+        </section>
+
+        <div class="overflow-x-auto rounded-lg border border-border shadow-sm items-table-wrap">
+          <table class="w-full min-w-[1720px] text-sm text-left rtl:text-right divide-y divide-border">
+            <thead class="bg-gray-50/50">
+              <tr>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[180px]">التاجر</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[240px]">المنتج</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[120px]">سعر الوحدة</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[80px]">الكمية</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[130px]">السعر شامل العمولة</th>
+
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[140px]">خصم البائع</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[130px]">الخصم (قيمة/حد أقصى)</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">كوبون السلة؟</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">كوبون التاجر؟</th>
+
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">إسترجاع؟</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">انتهت؟</th>
+
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[240px]">ملخص البند (المالي)
+                </th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody" class="divide-y divide-border bg-white"></tbody>
+          </table>
+        </div>
+
+        <section class="border border-border rounded-2xl overflow-hidden bg-white shadow-none">
+          <div class="bg-gray-50/80 p-3 border-b border-border flex justify-between items-center">
+            <h2 class="font-bold text-xs">أسعار المنتجات شامل العمولة</h2>
+            <div class="text-[10px] text-muted">المبلغ = سعر المنتج بعد الخصم + العمولة</div>
+          </div>
+          <div class="p-3 price-list-wrap" id="commissionPriceList"></div>
+        </section>
+
+        <details class="border border-border rounded-2xl overflow-hidden bg-white shadow-none mt-2">
+          <summary class="bg-gray-50/80 p-3 border-b border-border flex justify-between items-center">
+            <h2 class="font-bold text-xs">تفصيل حسب التاجر (Seller Breakdown)</h2>
+            <div class="text-[10px] text-muted">مستحق التاجر بعد كوبونات السلة/المنتج | العمولة بعد كوبون السلة</div>
+          </summary>
+          <div class="p-3 bg-white seller-breakdown-wrap" id="sellerBreakdown"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="card-base settings-section mt-2">
+      <div
+        class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+        <h2 class="font-bold text-sm m-0">إعدادات عامة + كوبونات السلة والمنتج + الشحن</h2>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnDemo"><i class="ph ph-magic-wand"></i>
+            مثال</button>
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnReset"><i
+              class="ph ph-arrow-counter-clockwise"></i> ضبط</button>
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnPrint"><i class="ph ph-printer"></i>
+            طباعة</button>
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnSave"><i class="ph ph-floppy-disk"></i>
+            حفظ</button>
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnLoad"><i class="ph ph-upload-simple"></i>
+            تحميل</button>
+          <button class="btn-primary py-1.5 px-2.5 text-[11px]" id="btnCSV"><i class="ph ph-file-csv"></i>
+            CSV</button>
+        </div>
+      </div>
+      <div class="p-4 flex flex-col gap-4">
+        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 flex flex-col lg:flex-row gap-3 items-start lg:items-end">
+          <div class="flex-1 w-full">
+            <label class="block text-xs font-medium text-muted mb-1.5" for="externalOrderId">الرمز التعريفي للطلب (Order ID)</label>
+            <input id="externalOrderId" type="text" class="input-base" placeholder="مثال: 20260129-08573949" />
+            <div class="text-[11px] text-muted mt-1">يجب أن يكون هذا الرقم فريدًا ولن يتكرر لأي طلب.</div>
+            <div id="orderIdStatus" class="text-[11px] mt-1"></div>
+          </div>
+          <button class="btn-primary px-4 py-2.5 text-sm w-full lg:w-auto" id="btnSaveOrderLog">
+            <i class="ph ph-archive-box"></i> حفظ الطلب في السجل
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="vatRate">VAT % (ضريبة القيمة
+              المضافة)</label>
+            <input id="vatRate" inputmode="decimal" type="text" placeholder="15" value="15" class="input-base" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="commissionRate">نسبة العمولة % (تتغير
+              مستقبلًا)</label>
+            <input id="commissionRate" inputmode="decimal" type="text" placeholder="15" value="15"
+              class="input-base" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="rounded2">عرض الأرقام مقربة
+              لرقمين؟</label>
+            <select id="rounded2" class="input-base">
+              <option value="no">لا (عرض Exact)</option>
+              <option value="yes" selected>نعم (2 decimals)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="decimals">عدد المنازل عند عدم
+              التقريب</label>
+            <input id="decimals" inputmode="numeric" type="text" placeholder="6" value="6" class="input-base" />
+          </div>
+        </div>
+
+        <div class="h-px bg-border my-2 section-divider"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="shippingGross">الشحن (Gross شامل
+              VAT)</label>
+            <input id="shippingGross" inputmode="decimal" type="text" placeholder="0" value="0" class="input-base" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="feesGross">رسوم أخرى (Gross شامل
+              VAT)</label>
+            <input id="feesGross" inputmode="decimal" type="text" placeholder="0" value="0" class="input-base" />
+          </div>
+        </div>
+
+        <div class="h-px bg-border my-2 section-divider"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="useCoupon">هل سيتم تطبيق كوبون السلة
+              (منصة)؟</label>
+            <select id="useCoupon" class="input-base">
+              <option value="no" selected>لا</option>
+              <option value="yes">نعم</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="couponEligibleOnly">هل الكوبون يطبق على
+              المنتجات المؤهلة فقط؟</label>
+            <select id="couponEligibleOnly" class="input-base">
+              <option value="yes" selected>نعم (Eligible Only)</option>
+              <option value="no">لا (All Products)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="couponType">نوع الكوبون</label>
+            <select id="couponType" class="input-base">
+              <option value="percent" selected>نسبة %</option>
+              <option value="fixed">مبلغ ثابت</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="couponValue">قيمة الكوبون</label>
+            <input id="couponValue" inputmode="decimal" type="text" placeholder="0" value="0" class="input-base" />
+            <div class="input-helper">لو نسبة: 10 = 10% | لو مبلغ: 50 = 50 ريال</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="couponCap">Cap (حد أقصى لخصم
+              الكوبون)</label>
+            <input id="couponCap" inputmode="decimal" type="text" placeholder="اختياري (اتركه فارغ)"
+              class="input-base" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="couponMin">Min Purchase (حد أدنى لتطبيق
+              الكوبون)</label>
+            <input id="couponMin" inputmode="decimal" type="text" placeholder="اختياري (اتركه فارغ)"
+              class="input-base" />
+          </div>
+        </div>
+
+        <div class="h-px bg-border my-2 section-divider"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="useMerchantCoupon">هل سيتم تطبيق كوبون
+              المنتج (تاجر)؟</label>
+            <select id="useMerchantCoupon" class="input-base">
+              <option value="no" selected>لا</option>
+              <option value="yes">نعم</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="merchantCouponType">نوع كوبون المنتج</label>
+            <select id="merchantCouponType" class="input-base">
+              <option value="percent" selected>نسبة %</option>
+              <option value="fixed">مبلغ ثابت</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 settings-grid">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="merchantCouponValue">قيمة كوبون المنتج</label>
+            <input id="merchantCouponValue" inputmode="decimal" type="text" placeholder="0" value="0" class="input-base" />
+            <div class="input-helper">يُطبق على إجمالي بند المنتج بعد خصم البائع.</div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5" for="merchantCouponCap">حد أقصى لخصم كوبون المنتج</label>
+            <input id="merchantCouponCap" inputmode="decimal" type="text" placeholder="اختياري (اتركه فارغ)"
+              class="input-base" />
+          </div>
+        </div>
+
+        <ul class="mt-2 text-xs text-muted leading-relaxed bg-blue-50/50 p-3 rounded-lg border border-blue-100/50 note-grid">
+          <li>سعر المنتج الذي يضعه البائع = <b>شامل VAT (Gross)</b></li>
+          <li>العمولة تُحسب على <b>سعر المنتج قبل خصم البائع/كوبون التاجر (Gross)</b></li>
+          <li>قيمة كوبون السلة تُحسب على <b>صافي المنتجات فقط</b> (بدون ضريبة وبدون عمولة)، ثم تُوزّع على المنتج والعمولة</li>
+          <li>كوبون المنتج (تاجر) يُخصم من <b>المنتج فقط</b> ولا يؤثر على العمولة</li>
+          <li>العمولة تُحسب فقط إذا المنتج <b>غير قابل للاسترجاع</b> أو <b>مدة الاسترجاع انتهت</b></li>
+          <li>يدفع العميل = سعر المنتج (بعد الخصومات والكوبونات) + العمولة + الشحن/الرسوم</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sellers -->
+    <section class="card-base mt-2">
+      <div
+        class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-gray-50 to-white border-b border-border">
+        <h2 class="font-bold text-sm m-0">إدارة التجار (سهل إضافة/حذف)</h2>
+        <div class="flex gap-2">
+          <button class="btn-secondary py-1.5 px-3 text-xs" id="btnAddSeller"><i class="ph ph-plus"></i> إضافة
+            تاجر</button>
+        </div>
+      </div>
+      <div class="p-4" id="sellerManager"></div>
+    </section>
+
+        <div class="text-xs text-center text-muted mt-2 mb-6">
+          ✅ استخدم زر “حفظ الحالة” ثم انتقل لصفحة الاسترجاعات في المرحلة القادمة لتحميل نفس الطلب وحساب Refund بالتفصيل.
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { renderAppShell } from "./app-shell.js";
+    import { Rat, ratFromDecimal, ratFromPercent, clampInt, formatMoney, exportCSV, uid, saveJSON, loadJSON } from "./utils.js";
+    import { supabase, requireUser, getCurrentUser } from "./supabase-client.js";
+
+    const currentUser = requireUser("./login.html");
+
+    renderAppShell({
+      active: "checkout",
+      title: "السلة/الدفع (Cart & Checkout)",
+      subtitle: "متعدد التجار + خصم البائع + كوبون الدفع + VAT + عمولة على السعر شامل الضريبة بشرط الاسترجاع + CSV + حفظ/تحميل الحالة."
+    });
+
+    const $ = (id) => document.getElementById(id);
+
+    // Storage
+    const STORAGE_KEY = "material_finance_checkout_state_v2";
+    const AUTOSAVE_DELAY_MS = 400;
+    let autosaveTimer = null;
+
+    const dom = {
+      vatRate: $("vatRate"),
+      commissionRate: $("commissionRate"),
+      rounded2: $("rounded2"),
+      decimals: $("decimals"),
+      shippingGross: $("shippingGross"),
+      feesGross: $("feesGross"),
+      useCoupon: $("useCoupon"),
+      couponEligibleOnly: $("couponEligibleOnly"),
+      couponType: $("couponType"),
+      couponValue: $("couponValue"),
+      couponCap: $("couponCap"),
+      couponMin: $("couponMin"),
+      useMerchantCoupon: $("useMerchantCoupon"),
+      merchantCouponType: $("merchantCouponType"),
+      merchantCouponValue: $("merchantCouponValue"),
+      merchantCouponCap: $("merchantCouponCap"),
+
+      btnDemo: $("btnDemo"),
+      btnReset: $("btnReset"),
+      btnPrint: $("btnPrint"),
+      btnSave: $("btnSave"),
+      btnLoad: $("btnLoad"),
+      btnSaveOrderLog: $("btnSaveOrderLog"),
+      btnCSV: $("btnCSV"),
+      externalOrderId: $("externalOrderId"),
+      orderIdStatus: $("orderIdStatus"),
+
+      btnAddSeller: $("btnAddSeller"),
+      sellerManager: $("sellerManager"),
+
+      btnAddItem: $("btnAddItem"),
+      btnCommissionInput: $("btnCommissionInput"),
+      btnImportItems: $("btnImportItems"),
+      itemsFile: $("itemsFile"),
+      itemsBody: $("itemsBody"),
+      commissionInputCard: $("commissionInputCard"),
+      commissionInput: $("commissionInput"),
+      commissionInputSeller: $("commissionInputSeller"),
+      commissionInputDiscType: $("commissionInputDiscType"),
+      commissionInputDiscValue: $("commissionInputDiscValue"),
+      commissionInputDiscCap: $("commissionInputDiscCap"),
+      commissionInputAddItems: $("commissionInputAddItems"),
+      btnApplyCommissionInput: $("btnApplyCommissionInput"),
+      btnClearCommissionInput: $("btnClearCommissionInput"),
+      commissionInputMeta: $("commissionInputMeta"),
+      commissionInputResults: $("commissionInputResults"),
+      commissionPriceList: $("commissionPriceList"),
+      priceImageInput: $("priceImageInput"),
+      analysisInput: $("analysisInput"),
+      analysisAttachment: $("analysisAttachment"),
+      btnAttachFile: $("btnAttachFile"),
+      btnClearAttachment: $("btnClearAttachment"),
+      btnAnalyzeImage: $("btnAnalyzeImage"),
+      imageStatus: $("imageStatus"),
+      imageResult: $("imageResult"),
+
+      k_prodGross: $("k_prodGross"),
+      k_commGross: $("k_commGross"),
+      k_prodSubNet: $("k_prodSubNet"),
+      k_prodVat: $("k_prodVat"),
+      k_subNet: $("k_subNet"),
+      k_vatTotal: $("k_vatTotal"),
+      k_totalGross: $("k_totalGross"),
+      k_grandTotal: $("k_grandTotal"),
+      k_couponDisc: $("k_couponDisc"),
+      k_merchantCouponDisc: $("k_merchantCouponDisc"),
+      k_invCommShip: $("k_invCommShip"),
+      k_pendingComm: $("k_pendingComm"),
+      k_pendingSeller: $("k_pendingSeller"),
+      pillCheck: $("pillCheck"),
+
+      sellerBreakdown: $("sellerBreakdown"),
+    };
+
+    // State
+    let sellers = [
+      { id: uid("seller"), name: "تاجر أ" },
+      { id: uid("seller"), name: "تاجر ب" },
+    ];
+
+    let items = [];
+    let lastCommissionRows = [];
+    let chatAttachment = null;
+
+    // cache DOM pointers for row outputs
+    const rowCache = new Map();
+
+    // Logger
+    import { Logger, saveOrder } from "./utils.js";
+    Logger.log("PAGE_VIEW", { page: "checkout" });
+
+    function opts() {
+      return {
+        rounded2: dom.rounded2.value === "yes",
+        decimals: Math.max(0, Math.min(30, parseInt(dom.decimals.value, 10) || 6)),
+        currency: "SAR"
+      };
+    }
+
+    function vatFactor() {
+      return Rat.one().add(ratFromPercent(dom.vatRate.value));
+    }
+    function commRate() {
+      return ratFromPercent(dom.commissionRate.value);
+    }
+
+    // --- Seller manager ---
+    function renderSellerManager() {
+      const usedIds = new Set(items.map(i => i.sellerId));
+
+      dom.sellerManager.innerHTML = `
+      <div class="grid grid-cols-[1fr_max-content] gap-3 items-end mb-4 bg-gray-50/50 p-3 rounded-lg border border-border">
+        <label class="flex flex-col gap-1.5 text-xs text-muted">اسم تاجر جديد
+          <input id="newSellerName" type="text" placeholder="مثال: تاجر ج" class="input-base h-9 text-sm"/>
+        </label>
+        <button class="btn-secondary py-2 px-3 text-xs h-9" id="confirmAddSeller">إضافة</button>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-border seller-table-wrap">
+        <table class="w-full text-sm text-left rtl:text-right divide-y divide-border">
+          <thead class="bg-gray-50/50">
+            <tr>
+              <th class="p-3 font-medium text-xs text-muted">اسم التاجر</th>
+              <th class="p-3 font-medium text-xs text-muted w-[200px]">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border bg-white">
+            ${sellers.map(s => {
+        const used = usedIds.has(s.id);
+        return `
+                <tr>
+                  <td class="p-2">
+                    <div class="flex flex-col gap-1">
+                      <input class="sellerNameInput input-base h-9 text-sm" data-sellerid="${s.id}" type="text" value="${escapeHtml(s.name)}"/>
+                      <div class="text-[10px] text-muted">${used ? "مرتبط بمنتجات — لا يمكن الحذف" : "غير مستخدم — يمكن الحذف"}</div>
+                    </div>
+                  </td>
+                  <td class="p-2 align-top">
+                    <div class="flex gap-2 mt-1">
+                      <button class="btn-secondary py-1.5 px-3 text-xs" data-action="saveSeller" data-sellerid="${s.id}">حفظ</button>
+                      <button class="btn-danger py-1.5 px-3 text-xs" data-action="deleteSeller" data-sellerid="${s.id}" ${used ? "disabled" : ""}>حذف</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+      }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+      $("confirmAddSeller").onclick = () => {
+        const name = $("newSellerName").value.trim();
+        if (!name) return;
+        sellers.push({ id: uid("seller"), name });
+        renderSellerManager();
+        rebuildItemsTable();
+        paint();
+        queueAutosave();
+      };
+
+      dom.sellerManager.querySelectorAll('button[data-action="saveSeller"]').forEach(btn => {
+        btn.onclick = () => {
+          const sid = btn.getAttribute("data-sellerid");
+          const input = dom.sellerManager.querySelector(`input.sellerNameInput[data-sellerid="${sid}"]`);
+          const name = (input.value.trim() || "تاجر");
+          sellers = sellers.map(s => s.id === sid ? { ...s, name } : s);
+          rebuildItemsTable();
+          paint();
+          queueAutosave();
+        };
+      });
+
+      dom.sellerManager.querySelectorAll('button[data-action="deleteSeller"]').forEach(btn => {
+        btn.onclick = () => {
+          const sid = btn.getAttribute("data-sellerid");
+          sellers = sellers.filter(s => s.id !== sid);
+          renderSellerManager();
+          rebuildItemsTable();
+          paint();
+          queueAutosave();
+        };
+      });
+
+      renderCommissionInputSellers();
+    }
+
+    // --- Items ---
+    function addItem(seed = {}) {
+      if (sellers.length === 0) {
+        sellers.push({ id: uid("seller"), name: "تاجر أ" });
+      }
+      items.push({
+        id: uid("item"),
+        sellerId: seed.sellerId ?? sellers[0].id,
+        name: seed.name ?? `منتج ${items.length + 1}`,
+        unitGross: seed.unitGross ?? "11.5",
+        qty: seed.qty ?? 1,
+        sellerDiscType: seed.sellerDiscType ?? "none", // none | percent | fixed
+        sellerDiscValue: seed.sellerDiscValue ?? "0",
+        sellerDiscCap: seed.sellerDiscCap ?? "",
+        couponEligible: seed.couponEligible ?? true,
+        merchantCouponApplied: seed.merchantCouponApplied ?? false,
+        returnable: seed.returnable ?? true,
+        returnWindowEnded: seed.returnWindowEnded ?? false,
+      });
+
+      rebuildItemsTable();
+      renderSellerManager();
+      paint();
+      queueAutosave();
+    }
+
+    function removeItem(id) {
+      items = items.filter(x => x.id !== id);
+      rebuildItemsTable();
+      renderSellerManager();
+      paint();
+      queueAutosave();
+    }
+
+    function rebuildItemsTable() {
+      rowCache.clear();
+      dom.itemsBody.innerHTML = "";
+
+      for (const it of items) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td class="p-2 align-top w-[180px]">
+          <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="sellerId">
+            ${sellers.map(s => `<option value="${s.id}" ${s.id === it.sellerId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+          </select>
+        </td>
+
+        <td class="p-2 align-top w-[240px]"><input class="input-base h-9 text-xs" data-id="${it.id}" data-field="name" type="text" placeholder="اسم المنتج" value="${escapeHtml(it.name)}"/></td>
+
+        <td class="p-2 align-top">
+          <input class="input-base h-9 text-xs" data-id="${it.id}" data-field="unitGross" inputmode="decimal" type="text" placeholder="0.00" value="${escapeHtml(it.unitGross)}"/>
+          <div class="text-[10px] text-muted truncate mt-1">الإجمالي (شامل ضريبة)</div>
+        </td>
+
+        <td class="p-2 align-top"><input class="input-base h-9 text-xs text-center" data-id="${it.id}" data-field="qty" inputmode="numeric" type="text" placeholder="1" value="${it.qty}"/></td>
+
+        <td class="p-2 align-top">
+          <div class="font-mono text-xs font-bold text-accent dir-ltr" data-out="customer-total-inline">0</div>
+          <div class="text-[10px] text-muted mt-1">شامل العمولة</div>
+        </td>
+
+        <td class="p-2 align-top">
+          <div class="flex flex-col gap-1">
+            <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="sellerDiscType">
+              <option value="none" ${it.sellerDiscType === "none" ? "selected" : ""}>بدون</option>
+              <option value="percent" ${it.sellerDiscType === "percent" ? "selected" : ""}>نسبة %</option>
+              <option value="fixed" ${it.sellerDiscType === "fixed" ? "selected" : ""}>مبلغ</option>
+            </select>
+          </div>
+        </td>
+
+        <td class="p-2 align-top">
+          <input class="input-base h-9 text-xs" data-id="${it.id}" data-field="sellerDiscValue" inputmode="decimal" type="text" placeholder="قيمة الخصم" value="${escapeHtml(it.sellerDiscValue)}"/>
+          <input class="input-base h-9 text-xs mt-1" data-id="${it.id}" data-field="sellerDiscCap" inputmode="decimal" type="text" placeholder="حد أقصى (اختياري)" value="${escapeHtml(it.sellerDiscCap ?? "")}"/>
+        </td>
+
+        <td class="p-2 align-top">
+          <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="couponEligible">
+            <option value="true" ${it.couponEligible ? "selected" : ""}>نعم</option>
+            <option value="false" ${!it.couponEligible ? "selected" : ""}>لا</option>
+          </select>
+        </td>
+
+        <td class="p-2 align-top">
+          <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="merchantCouponApplied">
+            <option value="false" ${!it.merchantCouponApplied ? "selected" : ""}>لا</option>
+            <option value="true" ${it.merchantCouponApplied ? "selected" : ""}>نعم</option>
+          </select>
+        </td>
+
+        <td class="p-2 align-top">
+          <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="returnable">
+            <option value="true" ${it.returnable ? "selected" : ""}>نعم</option>
+            <option value="false" ${!it.returnable ? "selected" : ""}>لا</option>
+          </select>
+          <div class="text-[10px] text-muted mt-1">شرط عمولة</div>
+        </td>
+
+        <td class="p-2 align-top">
+          <select class="input-base h-9 text-xs p-1" data-id="${it.id}" data-field="returnWindowEnded">
+            <option value="true" ${it.returnWindowEnded ? "selected" : ""}>نعم</option>
+            <option value="false" ${!it.returnWindowEnded ? "selected" : ""}>لا</option>
+          </select>
+          <div class="text-[10px] text-muted mt-1">انتهت=عمولة</div>
+        </td>
+
+        <td class="p-2 align-top">
+          <div class="flex flex-col gap-1 bg-gray-50 p-2 rounded border border-gray-100/50 line-summary">
+            <!-- Customer Pays -->
+            <div class="text-[10px] flex justify-between bg-blue-100/50 p-1 -mx-1 rounded">
+               <span class="font-bold text-blue-900">يدفعه العميل (Total):</span> 
+               <span class="font-mono font-bold text-blue-900 dir-ltr" data-out="customer-total">0</span>
+            </div>
+            
+            <div class="h-px bg-gray-200 my-1"></div>
+
+            <!-- Merchant Due -->
+            <div class="text-[10px] flex justify-between">
+               <span>مستحق التاجر (بعد الكوبونات):</span> 
+               <span class="font-mono font-bold" data-out="merchant-due">0</span>
+            </div>
+             <!-- Commission -->
+            <div class="text-[10px] flex justify-between">
+               <span>عمولة المنصة:</span> 
+               <div class="flex gap-1 items-center">
+                 <span class="font-mono font-bold" data-out="comm-total">0</span>
+                 <span class="text-[9px]" data-out="ap"></span>
+               </div>
+            </div>
+
+            <div class="h-px bg-gray-200 my-1"></div>
+            
+            <!-- Details -->
+            <div class="text-[9px] text-muted flex justify-between">
+               <span>الصافي (Net): <span class="font-mono" data-out="ln">0</span></span>
+            </div>
+            <div class="text-[9px] text-muted flex justify-between">
+               <span>الضريبة (VAT): <span class="font-mono" data-out="lv">0</span></span>
+            </div>
+          </div>
+        </td>
+
+        <td class="p-2 align-top"><button class="btn-danger py-1.5 px-2.5 text-xs w-full" data-action="delete" data-id="${it.id}">حذف</button></td>
+      `;
+        dom.itemsBody.appendChild(tr);
+
+        rowCache.set(it.id, {
+          outCustTotal: tr.querySelector('[data-out="customer-total"]'),
+          outCustTotalInline: tr.querySelector('[data-out="customer-total-inline"]'),
+          outMerchDue: tr.querySelector('[data-out="merchant-due"]'),
+          outCommTotal: tr.querySelector('[data-out="comm-total"]'),
+          outLn: tr.querySelector('[data-out="ln"]'),
+          outLv: tr.querySelector('[data-out="lv"]'),
+          outAp: tr.querySelector('[data-out="ap"]'),
+        });
+      }
+    }
+
+    // --- Core compute (Gross commission model) ---
+    function compute() {
+      const vf = vatFactor();
+      const cr = commRate();
+
+      const shippingGross = ratFromDecimal(dom.shippingGross.value);
+      const feesGross = ratFromDecimal(dom.feesGross.value);
+
+      const useCoupon = dom.useCoupon.value === "yes";
+      const eligibleOnly = dom.couponEligibleOnly.value === "yes";
+      const couponType = dom.couponType.value;
+      const couponValue = ratFromDecimal(dom.couponValue.value);
+      const couponCap = dom.couponCap.value.trim() === "" ? null : ratFromDecimal(dom.couponCap.value);
+      const couponMin = dom.couponMin.value.trim() === "" ? null : ratFromDecimal(dom.couponMin.value);
+      const useMerchantCoupon = dom.useMerchantCoupon.value === "yes";
+      const merchantCouponType = dom.merchantCouponType.value;
+      const merchantCouponValue = ratFromDecimal(dom.merchantCouponValue.value);
+      const merchantCouponCap = dom.merchantCouponCap.value.trim() === "" ? null : ratFromDecimal(dom.merchantCouponCap.value);
+
+      // 1) Apply seller discount per line (gross)
+      const lines = items.map(it => {
+        const qty = clampInt(it.qty, 0, 1_000_000);
+        const unitGross = ratFromDecimal(it.unitGross);
+        const before = unitGross.mul(new Rat(BigInt(qty), 1n));
+
+        let sellerDisc = Rat.zero();
+        if (it.sellerDiscType === "percent") sellerDisc = before.mul(ratFromPercent(it.sellerDiscValue));
+        else if (it.sellerDiscType === "fixed") sellerDisc = ratFromDecimal(it.sellerDiscValue);
+
+        const sellerDiscCap = String(it.sellerDiscCap ?? "").trim();
+        if (sellerDiscCap !== "" && !sellerDisc.isZero()) {
+          const cap = ratFromDecimal(sellerDiscCap);
+          if (cap.cmp(Rat.zero()) > 0) {
+            sellerDisc = sellerDisc.min(cap);
+          }
+        }
+
+        sellerDisc = sellerDisc.min(before);
+
+        const afterSeller = before.sub(sellerDisc);
+
+        const couponBaseEligible = eligibleOnly ? !!it.couponEligible : true;
+        const commissionApplies = (!it.returnable) || (!!it.returnWindowEnded);
+
+        let merchantCoupon = Rat.zero();
+        if (useMerchantCoupon && it.merchantCouponApplied) {
+          if (merchantCouponType === "percent") {
+            merchantCoupon = afterSeller.mul(ratFromPercent(dom.merchantCouponValue.value));
+          } else if (merchantCouponType === "fixed") {
+            merchantCoupon = merchantCouponValue;
+          }
+
+          if (merchantCoupon.cmp(Rat.zero()) < 0) {
+            merchantCoupon = Rat.zero();
+          }
+          if (merchantCouponCap && merchantCouponCap.cmp(Rat.zero()) > 0) {
+            merchantCoupon = merchantCoupon.min(merchantCouponCap);
+          }
+          merchantCoupon = merchantCoupon.min(afterSeller);
+        }
+
+        const afterMerchant = afterSeller.sub(merchantCoupon);
+        const afterMerchantNet = afterMerchant.div(vf);
+        const commissionGross = before.mul(cr);
+        const lineWithComm = afterSeller.add(commissionGross);
+        const lineCartBase = afterMerchant.add(commissionGross);
+
+        return {
+          ...it,
+          qty,
+          unitGross,
+          before,
+          sellerDisc,
+          afterSeller,
+          commissionGross,
+          merchantCoupon,
+          afterMerchant,
+          afterMerchantNet,
+          lineWithComm,
+          lineCartBase,
+          couponBaseEligible,
+          commissionApplies
+        };
+      });
+
+      const sellerDiscountGross = lines.reduce((s, l) => s.add(l.sellerDisc), Rat.zero());
+      const merchantCouponDisc = lines.reduce((s, l) => s.add(l.merchantCoupon), Rat.zero());
+
+      // 2) Cart coupon discount proportional across eligible lines (gross)
+      // Coupon value is calculated on product net only (after merchant coupon, excluding VAT/commission).
+      const couponBaseSum = lines.reduce((s, l) => l.couponBaseEligible ? s.add(l.afterMerchantNet) : s, Rat.zero());
+      const eligibleSum = lines.reduce((s, l) => l.couponBaseEligible ? s.add(l.lineCartBase) : s, Rat.zero());
+
+      let couponDisc = Rat.zero();
+      if (useCoupon && !couponBaseSum.isZero() && !eligibleSum.isZero()) {
+        let raw = Rat.zero();
+        if (couponType === "percent") {
+          raw = couponBaseSum.mul(ratFromPercent(dom.couponValue.value));
+        } else {
+          raw = couponValue;
+        }
+
+        if (couponCap) raw = raw.min(couponCap);
+        if (couponMin && couponBaseSum.cmp(couponMin) < 0) raw = Rat.zero();
+        raw = raw.min(eligibleSum);
+        couponDisc = raw;
+      }
+
+      const linesFinal = lines.map(l => {
+        let share = Rat.zero();
+        if (useCoupon && l.couponBaseEligible && !eligibleSum.isZero() && !couponDisc.isZero()) {
+          share = couponDisc.mul(l.lineCartBase).div(eligibleSum);
+        }
+        const lineCustomerFinal = l.lineCartBase.sub(share);
+
+        let cartProdShare = Rat.zero();
+        let cartCommShare = Rat.zero();
+        if (!l.lineCartBase.isZero() && !share.isZero()) {
+          cartProdShare = share.mul(l.afterMerchant).div(l.lineCartBase);
+          cartCommShare = share.mul(l.commissionGross).div(l.lineCartBase);
+        }
+
+        let merchantDue = l.afterMerchant.sub(cartProdShare);
+        let commissionDue = l.commissionGross.sub(cartCommShare);
+        if (merchantDue.cmp(Rat.zero()) < 0) merchantDue = Rat.zero();
+        if (commissionDue.cmp(Rat.zero()) < 0) commissionDue = Rat.zero();
+
+        return {
+          ...l,
+          couponShare: share,
+          cartProdShare,
+          cartCommShare,
+          merchantDue,
+          commissionDue,
+          lineCustomerFinal
+        };
+      });
+
+      // 3) Product/Commission gross
+      const prodGross = linesFinal.reduce((s, l) => s.add(l.afterSeller), Rat.zero());
+      const commGross = linesFinal.reduce((s, l) => s.add(l.commissionGross), Rat.zero());
+      const prodAfterMerchantGross = linesFinal.reduce((s, l) => s.add(l.afterMerchant), Rat.zero());
+      const merchantDueGross = linesFinal.reduce((s, l) => s.add(l.merchantDue), Rat.zero());
+      const commissionDueGross = linesFinal.reduce((s, l) => s.add(l.commissionDue), Rat.zero());
+      const prodSubNet = merchantDueGross.div(vf);
+      const prodVat = merchantDueGross.sub(prodSubNet);
+
+      // 4b) Pending Commission & Pending Seller Due (Gross)
+      const pendingCommGross = linesFinal.reduce((s, l) => {
+        if (l.commissionApplies) return s;
+        return s.add(l.commissionDue);
+      }, Rat.zero());
+
+      const pendingProdGross = linesFinal.reduce((s, l) => {
+        if (l.commissionApplies) return s;
+        // Pending due is the merchant due after coupons
+        return s.add(l.merchantDue);
+      }, Rat.zero());
+      const pendingProdNet = pendingProdGross.div(vf);
+
+      // 5) Totals (Customer Perspective)
+      const totalGross = linesFinal.reduce((s, l) => s.add(l.lineCustomerFinal), Rat.zero());
+      const subNet = totalGross.div(vf);
+      const vatTotal = totalGross.sub(subNet);
+      const grandTotal = totalGross.add(shippingGross).add(feesGross);
+
+      // Invoice to merchant: Commission is paid by customer ON TOP, so technically merchant receives ProductGross
+      // But platform collects everything. 
+      // Platform owes Merchant: ProductGross. 
+      // Platform keeps: CommissionGross + Shipping.
+      // For the "Invoice" field: usually shows what platform earned.
+      const invoiceCommShip = commissionDueGross.add(shippingGross);
+
+      // Verification
+      const check = subNet.add(vatTotal).sub(totalGross);
+
+      // 6) breakdown by seller
+      const sellerMap = new Map();
+      for (const l of linesFinal) {
+        const s = sellerMap.get(l.sellerId) || {
+          sellerId: l.sellerId,
+          sellerName: sellers.find(x => x.id === l.sellerId)?.name || "تاجر",
+          prodGross: Rat.zero(),
+          prodAfterMerchant: Rat.zero(),
+          merchantDue: Rat.zero(),
+          prodNet: Rat.zero(),
+          prodVat: Rat.zero(),
+          commGross: Rat.zero(),
+          commDue: Rat.zero(),
+          commNet: Rat.zero(),
+          commVat: Rat.zero(),
+          couponShare: Rat.zero(),
+          merchantCoupon: Rat.zero(),
+          customerPays: Rat.zero(),
+          // Aggregation stats
+          lineCount: 0,
+          totalQty: 0,
+          pendingProdGross: Rat.zero(),
+          pendingCommGross: Rat.zero()
+        };
+
+        const pg = l.afterSeller;
+        const pn = pg.div(vf);
+        const pv = pg.sub(pn);
+
+        s.prodGross = s.prodGross.add(pg);
+        s.prodAfterMerchant = s.prodAfterMerchant.add(l.afterMerchant);
+        s.merchantDue = s.merchantDue.add(l.merchantDue);
+        s.prodNet = s.prodNet.add(pn);
+        s.prodVat = s.prodVat.add(pv);
+        s.couponShare = s.couponShare.add(l.couponShare);
+        s.merchantCoupon = s.merchantCoupon.add(l.merchantCoupon);
+        s.customerPays = s.customerPays.add(l.lineCustomerFinal);
+
+        s.lineCount += 1;
+        s.totalQty += l.qty;
+
+        {
+          const cg = l.commissionGross;
+          const cd = l.commissionDue;
+          const cn = cd.div(vf);
+          const cv = cd.sub(cn);
+          s.commGross = s.commGross.add(cg);
+          s.commDue = s.commDue.add(cd);
+          s.commNet = s.commNet.add(cn);
+          s.commVat = s.commVat.add(cv);
+        }
+
+        if (!l.commissionApplies) {
+          // If commission is pending/not applied, check if it's pending logic
+          // The logic earlier was: CommissionApplies (true) => standard.
+          // CommissionApplies (false) => means pending or never.
+          // But here we use "Pending" if !returnWindowEnded && returnable.
+          // In our `compute` loop we simplified `commissionApplies = !returnable || returnWindowEnded`
+          // So if `!commissionApplies` AND `returnable`, it is PENDING.
+          if (l.returnable && !l.returnWindowEnded) {
+            const cgPending = l.commissionDue;
+            s.pendingCommGross = s.pendingCommGross.add(cgPending);
+            s.pendingProdGross = s.pendingProdGross.add(l.merchantDue); // Pending merchant due after coupons
+          }
+        }
+
+        sellerMap.set(l.sellerId, s);
+      }
+
+      const sellerRows = Array.from(sellerMap.values());
+
+      return {
+        linesFinal,
+        prodGross, commGross,
+        prodAfterMerchantGross,
+        merchantDueGross,
+        commissionDueGross,
+        prodSubNet, prodVat,
+        subNet, vatTotal,
+        totalGross, grandTotal,
+        couponDisc,
+        merchantCouponDisc,
+        invoiceCommShip,
+        check,
+        pendingCommGross, pendingProdGross,
+        shippingGross, feesGross,
+        sellerDiscountGross,
+        customerPaidGross: grandTotal,
+        pendingProdNet,
+        sellerRows
+      };
+    }
+
+    function paint() {
+      const r = compute();
+      const o = opts();
+      const vf = vatFactor();
+      const cr = commRate();
+
+      dom.k_prodGross.textContent = formatMoney(r.merchantDueGross, o);
+      dom.k_commGross.textContent = formatMoney(r.commissionDueGross, o);
+      dom.k_prodSubNet.textContent = formatMoney(r.prodSubNet, o);
+      dom.k_prodVat.textContent = formatMoney(r.prodVat, o);
+      dom.k_subNet.textContent = formatMoney(r.subNet, o);
+      dom.k_vatTotal.textContent = formatMoney(r.vatTotal, o);
+      dom.k_totalGross.textContent = formatMoney(r.totalGross, o);
+      dom.k_grandTotal.textContent = formatMoney(r.grandTotal, o);
+      dom.k_couponDisc.textContent = formatMoney(r.couponDisc, o);
+      dom.k_merchantCouponDisc.textContent = formatMoney(r.merchantCouponDisc, o);
+      dom.k_invCommShip.textContent = formatMoney(r.invoiceCommShip, o);
+      dom.k_pendingComm.textContent = formatMoney(r.pendingCommGross, o);
+      dom.k_pendingSeller.textContent = formatMoney(r.pendingProdGross, o);
+
+      const ok = r.check.isZero();
+      dom.pillCheck.innerHTML = ok
+        ? `تحقق <i class="ph ph-check-circle text-good"></i>`
+        : `تحقق <i class="ph ph-x-circle text-bad"></i> (${formatMoney(r.check, o)})`;
+      dom.pillCheck.className = "chip text-[11px] " + (ok
+        ? "text-good border-good/30 bg-good/5"
+        : "text-bad border-bad/30 bg-bad/5");
+
+      // per line outputs without rebuilding inputs
+      const byId = new Map(r.linesFinal.map(x => [x.id, x]));
+      for (const it of items) {
+        const line = byId.get(it.id);
+        const cache = rowCache.get(it.id);
+        if (!line || !cache) continue;
+
+        const merchDue = line.merchantDue; // Merchant due after coupons
+        const commAmount = line.commissionDue; // Commission after cart coupon
+        const customerPays = line.lineCustomerFinal; // Final price after coupon (if any)
+
+        // Row Net/VAT should be based on what CUSTOMER PAYS (Total)
+        const totalNet = customerPays.div(vf);
+        const totalVat = customerPays.sub(totalNet);
+
+        cache.outCustTotal.textContent = formatMoney(customerPays, o);
+        if (cache.outCustTotalInline) {
+          cache.outCustTotalInline.textContent = formatMoney(customerPays, o);
+        }
+        cache.outMerchDue.textContent = formatMoney(merchDue, o);
+        cache.outCommTotal.textContent = formatMoney(commAmount, o);
+
+        // Update these to reflect the customer's total breakdown
+        cache.outLn.textContent = formatMoney(totalNet, o);
+        cache.outLv.textContent = formatMoney(totalVat, o);
+
+        if (line.commissionApplies) {
+          cache.outAp.textContent = ""; // Applied normally
+          cache.outAp.className = "";
+        } else {
+          cache.outAp.textContent = "(Pending)";
+          cache.outAp.className = "text-yellow-700 text-[9px]";
+        }
+      }
+
+      const commissionRows = buildCommissionRows(r, o);
+      lastCommissionRows = commissionRows;
+      renderCommissionPriceList(commissionRows, o);
+
+      // seller breakdown cards
+      dom.sellerBreakdown.innerHTML = "";
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+
+      for (const s of r.sellerRows) {
+        const box = document.createElement("div");
+        box.className = "border border-border rounded-xl p-3 bg-white shadow-sm flex flex-col gap-2";
+
+        const pendingRow = s.pendingProdGross.isZero() ? "" : `
+          <div class="bg-yellow-50 p-2 rounded text-[10px] text-yellow-800 border border-yellow-100 mb-1">
+             <div class="flex justify-between"><span>مستحق التاجر (Merchant Due):</span> <span class="font-bold font-mono">${formatMoney(s.pendingProdGross, o)}</span></div>
+             <div class="flex justify-between"><span>عمولة المنصة (Platform Comm):</span> <span class="font-bold font-mono">${formatMoney(s.pendingCommGross, o)}</span></div>
+          </div>
+        `;
+
+        const customerPaysTotal = s.customerPays;
+
+        box.innerHTML = `
+        <div class="font-bold border-b border-border pb-2 flex justify-between items-center">
+            <span>${escapeHtml(s.sellerName)}</span>
+            <span class="text-[10px] font-normal text-muted bg-gray-100 px-1.5 py-0.5 rounded">${s.lineCount} Items (${s.totalQty} Units)</span>
+        </div>
+        ${pendingRow}
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+             <div class="text-muted text-[10px]">مستحق التاجر (بعد الكوبونات)</div>
+             <div class="font-mono font-bold">${formatMoney(s.merchantDue, o)}</div>
+          </div>
+          <div>
+             <div class="text-muted text-[10px]">عمولة المنصة (بعد كوبون السلة)</div>
+             <div class="font-mono font-bold">${formatMoney(s.commDue, o)}</div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-border flex justify-between items-center bg-gray-50 -m-3 mt-0 p-3">
+           <div class="text-xs text-muted">إجمالي سلة التسوق (بدون الشحن)</div>
+           <div class="font-mono font-bold text-accent">${formatMoney(customerPaysTotal, o)}</div>
+        </div>
+      `;
+        grid.appendChild(box);
+      }
+      dom.sellerBreakdown.appendChild(grid);
+    }
+
+    // --- CSV ---
+    function exportAll() {
+      const r = compute();
+      const vf = vatFactor();
+      const cr = commRate();
+
+      const itemHeaders = [
+        "SellerName", "ProductName", "UnitGross", "Qty",
+        "SellerDiscType", "SellerDiscValue", "SellerDiscCap",
+        "CouponEligible", "Returnable", "ReturnWindowEnded", "CommissionApplies",
+        "LineAfterSellerGross", "MerchantCouponGross", "CommissionGross", "CommissionDueGross",
+        "LineWithCommissionGross", "CartCouponShareGross", "MerchantDueGross",
+        "CustomerPaysGross", "LineNet", "LineVAT"
+      ];
+
+      const itemRows = r.linesFinal.map(l => {
+        const sellerName = sellers.find(s => s.id === l.sellerId)?.name || "تاجر";
+        const lineAfterSeller = l.afterSeller;
+        const lineWithComm = l.lineWithComm;
+        const customerPays = l.lineCustomerFinal;
+        const lineNet = customerPays.div(vf);
+        const lineVat = customerPays.sub(lineNet);
+
+        return {
+          SellerName: sellerName,
+          ProductName: l.name,
+          UnitGross: l.unitGross.toDecimal(12, "cut"),
+          Qty: String(l.qty),
+          SellerDiscType: l.sellerDiscType,
+          SellerDiscValue: l.sellerDiscValue,
+          SellerDiscCap: l.sellerDiscCap ?? "",
+          CouponEligible: String(!!l.couponEligible),
+          Returnable: String(!!l.returnable),
+          ReturnWindowEnded: String(!!l.returnWindowEnded),
+          CommissionApplies: String(!!l.commissionApplies),
+          LineAfterSellerGross: lineAfterSeller.toDecimal(12, "cut"),
+          MerchantCouponGross: l.merchantCoupon.toDecimal(12, "cut"),
+          CommissionGross: l.commissionGross.toDecimal(12, "cut"),
+          CommissionDueGross: l.commissionDue.toDecimal(12, "cut"),
+          LineWithCommissionGross: lineWithComm.toDecimal(12, "cut"),
+          CartCouponShareGross: l.couponShare.toDecimal(12, "cut"),
+          MerchantDueGross: l.merchantDue.toDecimal(12, "cut"),
+          CustomerPaysGross: customerPays.toDecimal(12, "cut"),
+          LineNet: lineNet.toDecimal(12, "cut"),
+          LineVAT: lineVat.toDecimal(12, "cut"),
+        };
+      });
+
+      exportCSV("checkout_items.csv", itemHeaders, itemRows);
+
+      const sumHeaders = ["Metric", "Value"];
+      const sumRows = [
+        { Metric: "ProductsGrossTotal", Value: r.merchantDueGross.toDecimal(12, "cut") },
+        { Metric: "CommissionGrossTotal", Value: r.commGross.toDecimal(12, "cut") },
+        { Metric: "CommissionDueGrossTotal", Value: r.commissionDueGross.toDecimal(12, "cut") },
+        { Metric: "MerchantDueGrossTotal", Value: r.merchantDueGross.toDecimal(12, "cut") },
+        { Metric: "ProductsSubtotalNet", Value: r.prodSubNet.toDecimal(12, "cut") },
+        { Metric: "ProductsVATTotal", Value: r.prodVat.toDecimal(12, "cut") },
+        { Metric: "SubtotalNet", Value: r.subNet.toDecimal(12, "cut") },
+        { Metric: "VATTotal", Value: r.vatTotal.toDecimal(12, "cut") },
+        { Metric: "TotalGross(Product+Commission)", Value: r.totalGross.toDecimal(12, "cut") },
+        { Metric: "ShippingGross", Value: ratFromDecimal(dom.shippingGross.value).toDecimal(12, "cut") },
+        { Metric: "FeesGross", Value: ratFromDecimal(dom.feesGross.value).toDecimal(12, "cut") },
+        { Metric: "GrandTotalGross", Value: r.grandTotal.toDecimal(12, "cut") },
+        { Metric: "CartCouponDiscountGross", Value: r.couponDisc.toDecimal(12, "cut") },
+        { Metric: "MerchantCouponDiscountGross", Value: r.merchantCouponDisc.toDecimal(12, "cut") },
+        { Metric: "InvoiceCommissionShippingGross", Value: r.invoiceCommShip.toDecimal(12, "cut") },
+        { Metric: "PendingCommissionGross", Value: r.pendingCommGross.toDecimal(12, "cut") },
+        { Metric: "PendingSellerNet", Value: r.pendingProdNet.toDecimal(12, "cut") },
+        { Metric: "Check(Subtotal+VAT-Total)", Value: r.check.toDecimal(12, "cut") },
+      ];
+      exportCSV("checkout_summary.csv", sumHeaders, sumRows);
+    }
+
+    function makeInternalOrderId() {
+      const now = new Date();
+      const pad = (n, l = 2) => String(n).padStart(l, "0");
+      const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const ms = pad(now.getMilliseconds(), 3);
+      const rand = pad(Math.floor(Math.random() * 1000), 3);
+      return `INT-${date}-${time}${ms}${rand}`;
+    }
+
+    async function computeOrderHash(snapshot) {
+      const json = JSON.stringify(snapshot);
+      if (window.crypto?.subtle) {
+        const data = new TextEncoder().encode(json);
+        const hash = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 5381;
+      for (let i = 0; i < json.length; i++) h = ((h << 5) + h) + json.charCodeAt(i);
+      return `h${(h >>> 0).toString(16)}`;
+    }
+
+    async function saveOrderToLog() {
+      const user = getCurrentUser();
+      if (!user?.id) {
+        alert("الرجاء تسجيل الدخول أولاً.");
+        return;
+      }
+
+      const r = compute();
+      const externalId = (dom.externalOrderId?.value || "").trim();
+      if (!externalId) {
+        alert("من فضلك أدخل الرمز التعريفي للطلب قبل الحفظ.");
+        dom.externalOrderId?.focus();
+        return;
+      }
+      if (dom.orderIdStatus?.dataset?.state === "used") {
+        alert("هذا الرمز التعريفي مستخدم بالفعل. الرجاء إدخال رقم مختلف.");
+        dom.externalOrderId?.focus();
+        return;
+      }
+      const snapshot = {
+        settings: {
+          vatRate: dom.vatRate.value,
+          commissionRate: dom.commissionRate.value,
+          rounded2: dom.rounded2.value,
+          decimals: dom.decimals.value,
+          shippingGross: dom.shippingGross.value,
+          feesGross: dom.feesGross.value,
+          coupon: {
+            enabled: dom.useCoupon.value,
+            eligibleOnly: dom.couponEligibleOnly.value,
+            type: dom.couponType.value,
+            value: dom.couponValue.value,
+            cap: dom.couponCap.value,
+            min: dom.couponMin.value
+          },
+          merchantCoupon: {
+            enabled: dom.useMerchantCoupon.value,
+            type: dom.merchantCouponType.value,
+            value: dom.merchantCouponValue.value,
+            cap: dom.merchantCouponCap.value
+          }
+        },
+        totals: {
+          prodGross: r.merchantDueGross.toDecimal(12, "cut"),
+          commGross: r.commissionDueGross.toDecimal(12, "cut"),
+          couponDisc: r.couponDisc.toDecimal(12, "cut"),
+          merchantCouponDisc: r.merchantCouponDisc.toDecimal(12, "cut"),
+          shippingGross: r.shippingGross.toDecimal(12, "cut"),
+          feesGross: r.feesGross.toDecimal(12, "cut"),
+          totalGross: r.totalGross.toDecimal(12, "cut"),
+          customerPaid: r.customerPaidGross.toDecimal(12, "cut")
+        },
+        items: r.linesFinal.map(l => ({
+          name: l.name,
+          sellerId: l.sellerId,
+          qty: l.qty,
+          unitGross: l.unitGross.toDecimal(12, "cut"),
+          sellerDiscType: l.sellerDiscType,
+          sellerDiscValue: l.sellerDiscValue,
+          sellerDiscCap: l.sellerDiscCap ?? "",
+          couponEligible: !!l.couponEligible,
+          merchantCouponApplied: !!l.merchantCouponApplied,
+          returnable: !!l.returnable,
+          returnWindowEnded: !!l.returnWindowEnded
+        }))
+      };
+      const orderHash = await computeOrderHash(snapshot);
+      const internalOrderId = makeInternalOrderId();
+
+      const invoiceCommService = r.commissionDueGross
+        .add(r.shippingGross)
+        .add(r.feesGross);
+
+      const itemsPayload = r.linesFinal.map(l => ({
+        name: l.name,
+        seller_id: l.sellerId,
+        seller_name: sellers.find(s => s.id === l.sellerId)?.name || "تاجر",
+        qty: l.qty,
+        unit_gross: l.unitGross.toDecimal(12, "cut"),
+        before_gross: l.before.toDecimal(12, "cut"),
+        seller_discount_gross: l.sellerDisc.toDecimal(12, "cut"),
+        after_seller_gross: l.afterSeller.toDecimal(12, "cut"),
+        merchant_coupon_gross: l.merchantCoupon.toDecimal(12, "cut"),
+        commission_gross: l.commissionGross.toDecimal(12, "cut"),
+        commission_due_gross: l.commissionDue.toDecimal(12, "cut"),
+        line_with_commission_gross: l.lineWithComm.toDecimal(12, "cut"),
+        coupon_share_gross: l.couponShare.toDecimal(12, "cut"),
+        merchant_due_gross: l.merchantDue.toDecimal(12, "cut"),
+        customer_pays_gross: l.lineCustomerFinal.toDecimal(12, "cut"),
+        coupon_eligible: !!l.couponEligible,
+        merchant_coupon_applied: !!l.merchantCouponApplied,
+        returnable: !!l.returnable,
+        return_window_ended: !!l.returnWindowEnded
+      }));
+
+      const payload = {
+        order_id: internalOrderId,
+        order_code: externalId,
+        order_hash: orderHash,
+        user_id: user.id,
+        currency: "SAR",
+        prod_gross: r.merchantDueGross.toDecimal(12, "cut"),
+        prod_sub_net: r.prodSubNet.toDecimal(12, "cut"),
+        prod_vat: r.prodVat.toDecimal(12, "cut"),
+        seller_discount_gross: r.sellerDiscountGross.toDecimal(12, "cut"),
+        coupon_discount_gross: r.couponDisc.toDecimal(12, "cut"),
+        merchant_coupon_discount_gross: r.merchantCouponDisc.toDecimal(12, "cut"),
+        comm_gross: r.commissionDueGross.toDecimal(12, "cut"),
+        total_gross: r.totalGross.toDecimal(12, "cut"),
+        shipping_gross: r.shippingGross.toDecimal(12, "cut"),
+        fees_gross: r.feesGross.toDecimal(12, "cut"),
+        invoice_comm_service: invoiceCommService.toDecimal(12, "cut"),
+        merchant_due_gross: r.merchantDueGross.toDecimal(12, "cut"),
+        customer_paid_gross: r.customerPaidGross.toDecimal(12, "cut"),
+        items: itemsPayload,
+        settings: snapshot.settings
+      };
+
+      try {
+        if (dom.btnSaveOrderLog) dom.btnSaveOrderLog.disabled = true;
+        const { data: existing, error: findError } = await supabase
+          .from("order_logs")
+          .select("order_code")
+          .eq("order_code", externalId)
+          .limit(1)
+          .maybeSingle();
+        if (findError) throw findError;
+        if (existing?.order_code) {
+          alert(`تم تسجيل هذا الطلب بالفعل ✅\nالرمز التعريفي: ${existing.order_code}`);
+          return;
+        }
+        const { error } = await supabase.from("order_logs").insert(payload);
+        if (error?.code === "23505") {
+          alert("هذا الرمز التعريفي مستخدم بالفعل. الرجاء إدخال رقم مختلف.");
+          return;
+        }
+        if (error) throw error;
+        alert(`تم حفظ الطلب في السجل ✅\nالرمز التعريفي: ${externalId}`);
+      } catch (err) {
+        alert(err?.message || "تعذر حفظ الطلب في السجل.");
+      } finally {
+        if (dom.btnSaveOrderLog) dom.btnSaveOrderLog.disabled = false;
+      }
+    }
+
+    // --- Save/Load ---
+    function saveState() {
+      const payload = {
+        savedAt: Date.now(),
+        settings: {
+          vatRate: dom.vatRate.value,
+          commissionRate: dom.commissionRate.value,
+          rounded2: dom.rounded2.value,
+          decimals: dom.decimals.value,
+          shippingGross: dom.shippingGross.value,
+          feesGross: dom.feesGross.value,
+          useCoupon: dom.useCoupon.value,
+          couponEligibleOnly: dom.couponEligibleOnly.value,
+          couponType: dom.couponType.value,
+          couponValue: dom.couponValue.value,
+          couponCap: dom.couponCap.value,
+          couponMin: dom.couponMin.value,
+          useMerchantCoupon: dom.useMerchantCoupon.value,
+          merchantCouponType: dom.merchantCouponType.value,
+          merchantCouponValue: dom.merchantCouponValue.value,
+          merchantCouponCap: dom.merchantCouponCap.value
+        },
+        sellers,
+        items
+      };
+      saveJSON(STORAGE_KEY, payload);
+      alert("تم حفظ الحالة ✅ (لاستخدامها في صفحة الاسترجاعات)");
+    }
+
+
+    function autosaveState() {
+      const payload = {
+        savedAt: Date.now(),
+        settings: {
+          vatRate: dom.vatRate.value,
+          commissionRate: dom.commissionRate.value,
+          rounded2: dom.rounded2.value,
+          decimals: dom.decimals.value,
+          shippingGross: dom.shippingGross.value,
+          feesGross: dom.feesGross.value,
+          useCoupon: dom.useCoupon.value,
+          couponEligibleOnly: dom.couponEligibleOnly.value,
+          couponType: dom.couponType.value,
+          couponValue: dom.couponValue.value,
+          couponCap: dom.couponCap.value,
+          couponMin: dom.couponMin.value,
+          useMerchantCoupon: dom.useMerchantCoupon.value,
+          merchantCouponType: dom.merchantCouponType.value,
+          merchantCouponValue: dom.merchantCouponValue.value,
+          merchantCouponCap: dom.merchantCouponCap.value
+        },
+        sellers,
+        items
+      };
+      saveJSON(STORAGE_KEY, payload);
+    }
+
+    function queueAutosave() {
+      if (autosaveTimer) clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(autosaveState, AUTOSAVE_DELAY_MS);
+    }
+
+    function loadState() {
+      const p = loadJSON(STORAGE_KEY);
+      if (!p) { alert("لا توجد حالة محفوظة."); return; }
+
+      dom.vatRate.value = p.settings?.vatRate ?? "15";
+      dom.commissionRate.value = p.settings?.commissionRate ?? "15";
+      dom.rounded2.value = p.settings?.rounded2 ?? "yes";
+      dom.decimals.value = p.settings?.decimals ?? "6";
+      dom.shippingGross.value = p.settings?.shippingGross ?? "0";
+      dom.feesGross.value = p.settings?.feesGross ?? "0";
+      dom.useCoupon.value = p.settings?.useCoupon ?? "no";
+      dom.couponEligibleOnly.value = p.settings?.couponEligibleOnly ?? "yes";
+      dom.couponType.value = p.settings?.couponType ?? "percent";
+      dom.couponValue.value = p.settings?.couponValue ?? "0";
+      dom.couponCap.value = p.settings?.couponCap ?? "";
+      dom.couponMin.value = p.settings?.couponMin ?? "";
+      dom.useMerchantCoupon.value = p.settings?.useMerchantCoupon ?? "no";
+      dom.merchantCouponType.value = p.settings?.merchantCouponType ?? "percent";
+      dom.merchantCouponValue.value = p.settings?.merchantCouponValue ?? "0";
+      dom.merchantCouponCap.value = p.settings?.merchantCouponCap ?? "";
+
+      sellers = Array.isArray(p.sellers) ? p.sellers : sellers;
+      items = Array.isArray(p.items) ? p.items : items;
+
+      renderSellerManager();
+      rebuildItemsTable();
+      paint();
+      alert("تم تحميل الحالة ✅");
+    }
+
+    // --- Helpers ---
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function clearChatPlaceholder() {
+      if (!dom.imageResult) return;
+      if (dom.imageResult.dataset.empty === "true") {
+        dom.imageResult.innerHTML = "";
+        dom.imageResult.dataset.empty = "false";
+      }
+    }
+
+    function formatChatText(text) {
+      return escapeHtml(text || "").replace(/\n/g, "<br>");
+    }
+
+    function appendChatMessage(role, text, attachment) {
+      if (!dom.imageResult) return;
+      clearChatPlaceholder();
+      const isUser = role === "user";
+      const wrap = document.createElement("div");
+      wrap.className = "rounded-lg border border-border/60 bg-white px-3 py-2";
+      if (isUser) wrap.className += " bg-gray-50/40";
+      const who = isUser ? "You" : "Assistant";
+      let attachmentHtml = "";
+      if (attachment?.kind === "image" && attachment.previewUrl) {
+        attachmentHtml = `<div class="mt-2"><img class="w-[130px] rounded-lg border border-border" src="${attachment.previewUrl}" alt="attachment"/></div>`;
+      } else if (attachment?.name) {
+        attachmentHtml = `<div class="mt-2 text-[11px] text-muted">Attachment: ${escapeHtml(attachment.name)}</div>`;
+      }
+      wrap.innerHTML = `
+        <div class="text-[11px] text-muted mb-1">${who}</div>
+        <div class="text-xs leading-relaxed">${formatChatText(text)}</div>
+        ${attachmentHtml}
+      `;
+      dom.imageResult.appendChild(wrap);
+      dom.imageResult.scrollTop = dom.imageResult.scrollHeight;
+    }
+
+    function getAttachmentKind(file) {
+      if (!file) return null;
+      if (file.type && file.type.startsWith("image/")) return "image";
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (["csv", "xlsx", "xls", "txt"].includes(ext)) return "text";
+      return "unknown";
+    }
+
+    async function ensureAttachmentPreview(attachment) {
+      if (!attachment || attachment.kind !== "image" || attachment.previewUrl) return;
+      attachment.previewUrl = await fileToDataUrl(attachment.file);
+    }
+
+    function setChatAttachment(file, source) {
+      const kind = getAttachmentKind(file);
+      if (!kind || kind === "unknown") {
+        dom.imageStatus.textContent = "Unsupported attachment type.";
+        return;
+      }
+      chatAttachment = {
+        file,
+        kind,
+        source,
+        name: file.name || "pasted-image",
+        previewUrl: null
+      };
+      if (dom.analysisAttachment) dom.analysisAttachment.textContent = chatAttachment.name;
+      if (dom.btnClearAttachment) dom.btnClearAttachment.classList.remove("hidden");
+    }
+
+    function clearChatAttachment() {
+      chatAttachment = null;
+      if (dom.priceImageInput) dom.priceImageInput.value = "";
+      if (dom.analysisAttachment) dom.analysisAttachment.textContent = "";
+      if (dom.btnClearAttachment) dom.btnClearAttachment.classList.add("hidden");
+    }
+
+    function matchExtractedNumbers(rows, extracted) {
+      const remaining = extracted.slice();
+      const results = rows.map(row => {
+        const idx = remaining.findIndex(n => Math.abs(n - row.expectedValue) <= 0.01);
+        const matched = idx >= 0 ? remaining.splice(idx, 1)[0] : null;
+        const delta = matched === null ? null : Number((matched - row.expectedValue).toFixed(2));
+        return { ...row, matched, delta };
+      });
+      return { results, remaining };
+    }
+
+    async function buildAttachmentContext(attachment) {
+      if (!attachment || attachment.kind !== "text") return null;
+      const ext = (attachment.name.split(".").pop() || "").toLowerCase();
+      let text = "";
+      if (ext === "txt" || ext === "csv") {
+        text = await attachment.file.text();
+      } else if (ext === "xlsx" || ext === "xls") {
+        if (!window.XLSX) throw new Error("Excel parser is not available.");
+        const data = await attachment.file.arrayBuffer();
+        const wb = XLSX.read(data, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        text = rows.map(row => row.map(cell => String(cell ?? "").replace(/\"/g, "\"\"")).join(",")).join("\n");
+      }
+      const excerpt = text.length > 4000 ? `${text.slice(0, 4000)}\n...[truncated]` : text;
+      return { name: attachment.name, type: ext, excerpt };
+    }
+
+    function buildAnalysisContext(r, o, rows, extracted, matched, unmatched, attachmentContext, ocrError) {
+      return {
+        settings: {
+          vatRate: dom.vatRate.value,
+          commissionRate: dom.commissionRate.value,
+          rounding: o.rounded2 ? "2dp" : `cut:${o.decimals}`,
+          shippingGross: dom.shippingGross.value,
+          feesGross: dom.feesGross.value,
+          coupon: {
+            enabled: dom.useCoupon.value,
+            eligibleOnly: dom.couponEligibleOnly.value,
+            type: dom.couponType.value,
+            value: dom.couponValue.value,
+            cap: dom.couponCap.value,
+            min: dom.couponMin.value
+          },
+          merchantCoupon: {
+            enabled: dom.useMerchantCoupon.value,
+            type: dom.merchantCouponType.value,
+            value: dom.merchantCouponValue.value,
+            cap: dom.merchantCouponCap.value
+          }
+        },
+        totals: {
+          productGross: formatMoney(r.merchantDueGross, o),
+          commissionGross: formatMoney(r.commissionDueGross, o),
+          vatTotal: formatMoney(r.vatTotal, o),
+          totalGross: formatMoney(r.totalGross, o),
+          grandTotal: formatMoney(r.grandTotal, o),
+          couponDiscount: formatMoney(r.couponDisc, o),
+          merchantCouponDiscount: formatMoney(r.merchantCouponDisc, o)
+        },
+        items: matched.map(m => ({
+          name: m.name,
+          qty: m.qty,
+          expectedText: m.expectedText,
+          expectedValue: m.expectedValue,
+          matchedValue: m.matched,
+          delta: m.delta
+        })),
+        extractedNumbers: extracted,
+        unmatchedNumbers: unmatched,
+        attachment: attachmentContext || null,
+        notes: ocrError ? { ocrError } : null
+      };
+    }
+
+    function buildLocalAnalysisReply(question, context) {
+      const lines = [];
+      lines.push("نتيجة التحليل (OCR):");
+      lines.push("");
+      lines.push("ملخص السلة:");
+      lines.push(`- إجمالي المنتجات (Gross): ${context.totals.productGross}`);
+      lines.push(`- إجمالي العمولة بعد كوبون السلة: ${context.totals.commissionGross}`);
+      lines.push(`- إجمالي السلة بدون شحن (Gross): ${context.totals.totalGross}`);
+      lines.push(`- إجمالي الدفع (Grand Total): ${context.totals.grandTotal}`);
+      lines.push(`- خصم كوبون السلة (Gross): ${context.totals.couponDiscount}`);
+      lines.push(`- خصم كوبون المنتج (Gross): ${context.totals.merchantCouponDiscount}`);
+
+      lines.push("");
+      if (context.extractedNumbers?.length) {
+        lines.push(`تم استخراج ${context.extractedNumbers.length} رقم من الصورة.`);
+      } else {
+        lines.push("لم يتم استخراج أرقام واضحة من الصورة.");
+      }
+
+      if (context.items?.length) {
+        lines.push("");
+        lines.push("مطابقة الأسعار:");
+        context.items.forEach(item => {
+          const matched = Number.isFinite(item.matchedValue);
+          const matchedText = matched ? item.matchedValue.toFixed(2) : "غير موجود";
+          const deltaText = matched ? `فرق ${item.delta >= 0 ? "+" : ""}${item.delta}` : "—";
+          lines.push(`- ${item.name}: المتوقع ${item.expectedText} | بالصورة ${matchedText} | ${deltaText}`);
+        });
+      }
+
+      if (context.unmatchedNumbers?.length) {
+        lines.push("");
+        lines.push(`أرقام لم تطابق أي منتج: ${context.unmatchedNumbers.map(n => n.toFixed(2)).join("، ")}`);
+      }
+
+      if (context.notes?.ocrError) {
+        lines.push("");
+        lines.push(`ملاحظة: ${context.notes.ocrError}`);
+      }
+
+      if (question) {
+        lines.push("");
+        lines.push("سؤالك:");
+        lines.push(`- ${question}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    async function buildAssistantReply(question, attachment) {
+      const r = compute();
+      const o = opts();
+      const rows = buildCommissionRows(r, o);
+      lastCommissionRows = rows;
+
+      let extracted = [];
+      let ocrError = null;
+      let imageDataUrl = null;
+
+      if (attachment?.kind === "image") {
+        imageDataUrl = await fileToDataUrl(attachment.file);
+        try {
+          extracted = await ocrExtractNumbers(imageDataUrl);
+        } catch (err) {
+          ocrError = err?.message || "OCR request failed";
+        }
+      }
+
+      const matched = matchExtractedNumbers(rows, extracted);
+      const attachmentContext = await buildAttachmentContext(attachment);
+      const context = buildAnalysisContext(
+        r,
+        o,
+        rows,
+        extracted,
+        matched.results,
+        matched.remaining,
+        attachmentContext,
+        ocrError
+      );
+
+      const defaultQuestion = attachment?.kind === "image"
+        ? "Analyze the uploaded image and compare it to the expected item prices."
+        : attachment?.kind === "text"
+          ? "Analyze the attached file and relate it to the current cart calculations."
+          : "Provide a detailed analysis of the current cart calculations.";
+
+      return buildLocalAnalysisReply(question || defaultQuestion, context);
+    }
+
+    async function sendAnalysisMessage() {
+      const question = (dom.analysisInput?.value || "").trim();
+      const attachment = chatAttachment;
+      if (!question && !attachment) {
+        dom.imageStatus.textContent = "Add a question or attach a file first.";
+        return;
+      }
+
+      if (attachment) await ensureAttachmentPreview(attachment);
+      appendChatMessage(
+        "user",
+        question || (attachment?.kind === "image" ? "Analyze the attached image." : "Analyze the attached file."),
+        attachment
+      );
+      if (dom.analysisInput) dom.analysisInput.value = "";
+      dom.imageStatus.textContent = "Analyzing...";
+
+      try {
+        const reply = await buildAssistantReply(question, attachment);
+        appendChatMessage("assistant", reply);
+        dom.imageStatus.textContent = "Done.";
+      } catch (err) {
+        dom.imageStatus.textContent = "Analysis failed.";
+        appendChatMessage("assistant", err?.message || "Unexpected error.");
+      } finally {
+        clearChatAttachment();
+      }
+    }
+
+    function extractNumberString(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      const match = raw.match(/-?\d[\d.,]*/);
+      if (!match) return "";
+      let num = match[0];
+      const lastDot = num.lastIndexOf(".");
+      const lastComma = num.lastIndexOf(",");
+      const decPos = Math.max(lastDot, lastComma);
+      if (decPos !== -1) {
+        const intPart = num.slice(0, decPos).replace(/[.,]/g, "");
+        const fracPart = num.slice(decPos + 1).replace(/[.,]/g, "");
+        return `${intPart || "0"}.${fracPart || "0"}`;
+      }
+      return num.replace(/[.,]/g, "");
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+            continue;
+          }
+          if (c === '"') {
+            inQuotes = false;
+            continue;
+          }
+          field += c;
+          continue;
+        }
+
+        if (c === '"') {
+          inQuotes = true;
+          continue;
+        }
+        if (c === ",") {
+          row.push(field);
+          field = "";
+          continue;
+        }
+        if (c === "\n") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          continue;
+        }
+        if (c === "\r") {
+          continue;
+        }
+        field += c;
+      }
+
+      row.push(field);
+      if (row.length > 1 || row[0]) rows.push(row);
+      return rows;
+    }
+
+    function normalizeHeader(value) {
+      return String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[._-]/g, "");
+    }
+
+    function parseRowsToItems(rows) {
+      const cleanRows = rows
+        .filter(r => Array.isArray(r))
+        .map(r => r.map(c => String(c ?? "").trim()));
+
+      const nonEmptyRows = cleanRows.filter(r => r.some(cell => cell));
+      if (!nonEmptyRows.length) return { items: [] };
+
+      const nameKeys = new Set([
+        "?????????", "???????", "???_??????", "??????",
+        "product", "productname", "name", "nameen", "namear"
+      ]);
+      const priceKeys = new Set([
+        "?????", "???", "?????????", "price", "unitprice", "unitgross", "gross", "unit"
+      ]);
+      const qtyKeys = new Set([
+        "??????", "????", "qty", "quantity", "stock", "available", "warehouseqty", "mainwarehouseqty"
+      ]);
+
+      let idxName = -1;
+      let idxPrice = -1;
+      let idxQty = -1;
+      let startRow = 0;
+
+      const headerRowIndex = nonEmptyRows.findIndex(row =>
+        row.some(cell => {
+          const key = normalizeHeader(cell);
+          return nameKeys.has(key) || priceKeys.has(key) || qtyKeys.has(key);
+        })
+      );
+
+      if (headerRowIndex >= 0) {
+        const header = nonEmptyRows[headerRowIndex];
+        idxName = header.findIndex(h => nameKeys.has(normalizeHeader(h)));
+        idxPrice = header.findIndex(h => priceKeys.has(normalizeHeader(h)));
+        idxQty = header.findIndex(h => qtyKeys.has(normalizeHeader(h)));
+        startRow = headerRowIndex + 1;
+      } else {
+        const firstRow = nonEmptyRows[0];
+        const entries = firstRow
+          .map((cell, idx) => ({ cell, idx }))
+          .filter(e => e.cell);
+
+        const numericEntries = entries.filter(e => extractNumberString(e.cell));
+        const textEntries = entries.filter(e => !extractNumberString(e.cell));
+
+        idxName = textEntries[0]?.idx ?? entries[0]?.idx ?? 0;
+        idxPrice = numericEntries[0]?.idx ?? (idxName === 0 ? 1 : 0);
+        idxQty = numericEntries[1]?.idx ?? -1;
+        startRow = 0;
+      }
+
+      if (idxName < 0 || idxPrice < 0) return { items: [] };
+
+      const itemsOut = [];
+      for (let i = startRow; i < nonEmptyRows.length; i++) {
+        const row = nonEmptyRows[i];
+        if (!row || row.length === 0) continue;
+
+        const name = (row[idxName] ?? "").trim();
+        const priceStr = extractNumberString(row[idxPrice] ?? "");
+        if (!name || !priceStr) continue;
+
+        let qty = 1;
+        if (idxQty >= 0) {
+          const qtyStr = extractNumberString(row[idxQty] ?? "");
+          if (qtyStr) qty = clampInt(qtyStr, 1, 1_000_000);
+        }
+
+        itemsOut.push({
+          name,
+          unitGross: priceStr,
+          qty
+        });
+      }
+
+      return { items: itemsOut };
+    }
+
+    function addItemsBulk(seeds) {
+      if (!seeds.length) return;
+      if (sellers.length === 0) {
+        sellers.push({ id: uid("seller"), name: "تاجر 1" });
+      }
+
+      for (const seed of seeds) {
+        items.push({
+          id: uid("item"),
+          sellerId: seed.sellerId ?? sellers[0].id,
+        name: seed.name ?? `منتج ${items.length + 1}`,
+        unitGross: seed.unitGross ?? "0",
+        qty: seed.qty ?? 1,
+        sellerDiscType: seed.sellerDiscType ?? "none",
+        sellerDiscValue: seed.sellerDiscValue ?? "0",
+        sellerDiscCap: seed.sellerDiscCap ?? "",
+        couponEligible: seed.couponEligible ?? true,
+        merchantCouponApplied: seed.merchantCouponApplied ?? false,
+        returnable: seed.returnable ?? true,
+        returnWindowEnded: seed.returnWindowEnded ?? false,
+      });
+      }
+
+      rebuildItemsTable();
+      renderSellerManager();
+      paint();
+      queueAutosave();
+    }
+
+    function renderCommissionInputSellers() {
+      if (!dom.commissionInputSeller) return;
+      if (!sellers.length) {
+        dom.commissionInputSeller.innerHTML = '<option value="">—</option>';
+        dom.commissionInputSeller.value = "";
+        return;
+      }
+
+      const current = dom.commissionInputSeller.value;
+      dom.commissionInputSeller.innerHTML = sellers
+        .map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+        .join("");
+
+      dom.commissionInputSeller.value = sellers.some(s => s.id === current)
+        ? current
+        : sellers[0].id;
+    }
+
+    function parseCommissionInputValues(raw) {
+      const parts = String(raw ?? "")
+        .split(/[\n*،,]+/)
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      return parts
+        .map(part => {
+          const numStr = extractNumberString(part);
+          if (!numStr) return null;
+          const rat = ratFromDecimal(numStr);
+          if (rat.cmp(Rat.zero()) <= 0) return null;
+          return { numStr, rat };
+        })
+        .filter(Boolean);
+    }
+
+    function getCommissionInputDiscount() {
+      return {
+        type: dom.commissionInputDiscType?.value || "none",
+        value: String(dom.commissionInputDiscValue?.value ?? "").trim(),
+        cap: String(dom.commissionInputDiscCap?.value ?? "").trim()
+      };
+    }
+
+    function normalizeCommissionDiscount(discount) {
+      if (!discount || discount.type === "none") {
+        return { type: "none", value: "0", cap: "" };
+      }
+      return {
+        type: discount.type,
+        value: discount.value || "0",
+        cap: discount.cap || ""
+      };
+    }
+
+    function buildCommissionDiscountLabel(discount) {
+      if (!discount || discount.type === "none") return "";
+      const value = discount.value || "0";
+      const cap = discount.cap ? ` | حد ${discount.cap}` : "";
+      if (discount.type === "percent") return `خصم ${value}%${cap}`;
+      return `خصم ${value}${cap}`;
+    }
+
+    function applySellerDiscount(baseGross, discount) {
+      let discountApplied = Rat.zero();
+      let afterSeller = baseGross;
+
+      if (!discount || discount.type === "none") {
+        return { afterSeller, discountApplied };
+      }
+
+      if (discount.type === "percent") {
+        const p = ratFromPercent(discount.value);
+        if (p.cmp(Rat.zero()) <= 0) return { afterSeller, discountApplied };
+        discountApplied = baseGross.mul(p);
+      } else if (discount.type === "fixed") {
+        discountApplied = ratFromDecimal(discount.value);
+      }
+
+      if (discountApplied.cmp(Rat.zero()) < 0) discountApplied = Rat.zero();
+
+      const cap = discount.cap ? ratFromDecimal(discount.cap) : null;
+      if (cap && cap.cmp(Rat.zero()) > 0 && discountApplied.cmp(cap) > 0) {
+        discountApplied = cap;
+      }
+
+      if (discountApplied.cmp(baseGross) > 0) {
+        discountApplied = baseGross;
+      }
+
+      afterSeller = baseGross.sub(discountApplied);
+      return { afterSeller, discountApplied };
+    }
+
+    function renderCommissionInputResults(rows, totals, o, discountLabel) {
+      if (!dom.commissionInputResults) return;
+      if (!rows.length) {
+        dom.commissionInputResults.innerHTML = "";
+        return;
+      }
+
+      const totalsHtml = totals ? `
+        <div class="mt-2 flex flex-wrap gap-3 text-[11px] text-muted">
+          <span>الإجمالي شامل العمولة (بعد الخصم): <span class="font-mono text-text dir-ltr">${totals.customerText}</span></span>
+          <span>إجمالي العمولة: <span class="font-mono text-text dir-ltr">${totals.commissionText}</span></span>
+          <span>إجمالي مستحق التاجر: <span class="font-mono text-text dir-ltr">${totals.payoutText}</span></span>
+        </div>
+        ${discountLabel ? `<div class="text-[10px] text-muted mt-1">${escapeHtml(discountLabel)}</div>` : ""}
+      ` : "";
+
+      dom.commissionInputResults.innerHTML = `
+        <div class="grid grid-cols-1 gap-2">
+          ${rows.map(row => `
+            <div class="rounded-lg border border-border/60 bg-gray-50/40 px-3 py-2">
+              <div class="text-[10px] text-muted mb-1">بند ${row.index}</div>
+              <div class="flex items-center justify-between">
+                <div class="text-xs text-muted">شامل العمولة بعد الخصم</div>
+                <div class="font-mono text-xs font-bold dir-ltr">${row.customerText}</div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <div class="text-xs text-muted">عمولة المنصة</div>
+                <div class="font-mono text-xs font-bold dir-ltr">${row.commissionText}</div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <div class="text-xs text-muted">مستحق التاجر</div>
+                <div class="font-mono text-xs font-bold dir-ltr">${row.payoutText}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${totalsHtml}
+      `;
+    }
+
+    function applyCommissionInput() {
+      if (!dom.commissionInput) return;
+      const entries = parseCommissionInputValues(dom.commissionInput.value);
+      if (!entries.length) {
+        dom.commissionInputResults.innerHTML = '<div class="text-xs text-bad">لم يتم العثور على أرقام صالحة.</div>';
+        dom.commissionInputMeta.textContent = "";
+        return;
+      }
+
+      const discountInput = getCommissionInputDiscount();
+      const normalizedDiscount = normalizeCommissionDiscount(discountInput);
+      const discountLabel = buildCommissionDiscountLabel(normalizedDiscount);
+
+      const cr = commRate();
+      const factor = Rat.one().add(cr);
+      if (factor.cmp(Rat.zero()) <= 0) {
+        dom.commissionInputResults.innerHTML = '<div class="text-xs text-bad">نسبة العمولة غير صالحة.</div>';
+        dom.commissionInputMeta.textContent = "";
+        return;
+      }
+      if (normalizedDiscount.type === "percent") {
+        const p = ratFromPercent(normalizedDiscount.value);
+        if (p.cmp(Rat.one()) >= 0) {
+          dom.commissionInputResults.innerHTML = '<div class="text-xs text-bad">نسبة الخصم يجب أن تكون أقل من 100%.</div>';
+          dom.commissionInputMeta.textContent = "";
+          return;
+        }
+      }
+
+      const o = opts();
+      const storeDecimals = 8;
+      let totalCustomer = Rat.zero();
+      let totalPayout = Rat.zero();
+      let totalCommission = Rat.zero();
+
+      const rows = entries.map((entry, index) => {
+        const baseGross = entry.rat.div(factor);
+        const discountResult = applySellerDiscount(baseGross, normalizedDiscount);
+        const payout = discountResult.afterSeller;
+        const commission = payout.mul(cr);
+        const customer = payout.add(commission);
+
+        totalCustomer = totalCustomer.add(customer);
+        totalPayout = totalPayout.add(payout);
+        totalCommission = totalCommission.add(commission);
+
+        return {
+          index: index + 1,
+          customer,
+          payout,
+          commission,
+          baseGross,
+          payoutStr: payout.toDecimal(storeDecimals, "cut"),
+          baseGrossStr: baseGross.toDecimal(storeDecimals, "cut"),
+          customerText: formatMoney(customer, o),
+          payoutText: formatMoney(payout, o),
+          commissionText: formatMoney(commission, o)
+        };
+      });
+
+      renderCommissionInputResults(rows, {
+        customerText: formatMoney(totalCustomer, o),
+        payoutText: formatMoney(totalPayout, o),
+        commissionText: formatMoney(totalCommission, o)
+      }, o, discountLabel);
+
+      const addItems = dom.commissionInputAddItems?.checked;
+      if (addItems) {
+        const sellerId = dom.commissionInputSeller?.value || sellers[0]?.id;
+        const startIndex = items.length;
+        const seeds = rows.map((row, idx) => ({
+          sellerId,
+          name: `منتج شامل العمولة ${startIndex + idx + 1}`,
+          unitGross: row.baseGrossStr,
+          qty: 1,
+          sellerDiscType: normalizedDiscount.type,
+          sellerDiscValue: normalizedDiscount.value,
+          sellerDiscCap: normalizedDiscount.cap,
+          couponEligible: true,
+          merchantCouponApplied: false,
+          returnable: true,
+          returnWindowEnded: false
+        }));
+        addItemsBulk(seeds);
+        dom.commissionInputMeta.textContent = `تم إدخال ${rows.length} بند (عمولة ${dom.commissionRate.value || "0"}%${discountLabel ? " | " + discountLabel : ""})`;
+      } else {
+        dom.commissionInputMeta.textContent = `تم حساب ${rows.length} سعر (عمولة ${dom.commissionRate.value || "0"}%${discountLabel ? " | " + discountLabel : ""})`;
+      }
+    }
+
+    function clearCommissionInput() {
+      if (dom.commissionInput) dom.commissionInput.value = "";
+      if (dom.commissionInputResults) dom.commissionInputResults.innerHTML = "";
+      if (dom.commissionInputMeta) dom.commissionInputMeta.textContent = "";
+    }
+
+    function toggleCommissionInput() {
+      if (!dom.commissionInputCard) return;
+      dom.commissionInputCard.classList.toggle("hidden");
+      if (!dom.commissionInputCard.classList.contains("hidden")) {
+        renderCommissionInputSellers();
+        dom.commissionInput?.focus();
+      }
+    }
+
+    function buildCommissionRows(r, o) {
+      const dec = o.rounded2 ? 2 : Math.min(6, o.decimals);
+      const mode = o.rounded2 ? "round" : "cut";
+      const byId = new Map(r.linesFinal.map(x => [x.id, x]));
+
+      return items.map(it => {
+        const line = byId.get(it.id);
+        if (!line) return null;
+        const customerPays = line.lineCustomerFinal;
+        const expectedValue = Number(customerPays.toDecimal(dec, mode));
+        const expectedText = formatMoney(customerPays, o);
+        return {
+          id: it.id,
+          name: it.name,
+          qty: line.qty,
+          customerPays,
+          expectedValue,
+          expectedText
+        };
+      }).filter(Boolean);
+    }
+
+    function renderCommissionPriceList(rows, o) {
+      if (!dom.commissionPriceList) return;
+      if (!rows.length) {
+        dom.commissionPriceList.innerHTML = '<div class="text-xs text-muted">لا توجد منتجات للمقارنة.</div>';
+        return;
+      }
+
+      dom.commissionPriceList.innerHTML = `
+        <div class="grid grid-cols-1 gap-2">
+          ${rows.map(r => `
+            <div class="flex items-center justify-between rounded-lg border border-border/60 bg-gray-50/40 px-3 py-2">
+              <div class="text-xs font-medium">${escapeHtml(r.name)}</div>
+              <div class="font-mono text-sm font-bold dir-ltr">${r.expectedText}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    async function importItemsFromFile(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      let rows = [];
+
+      if (ext === "csv") {
+        const text = await file.text();
+        rows = parseCsv(text);
+      } else if (ext === "xlsx" || ext === "xls") {
+        if (!window.XLSX) throw new Error("مكتبة قراءة Excel غير متاحة.");
+        const data = await file.arrayBuffer();
+        const wb = XLSX.read(data, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      } else {
+        throw new Error("صيغة الملف غير مدعومة.");
+      }
+
+      const parsed = parseRowsToItems(rows);
+      if (!parsed.items.length) throw new Error("لم يتم العثور على صفوف صالحة.");
+
+      const replace = items.length
+        ? confirm("هل تريد استبدال البنود الحالية؟ اضغط إلغاء للإضافة فوق الموجود.")
+        : true;
+
+      if (replace) items = [];
+      addItemsBulk(parsed.items);
+      alert(`تم استيراد ${parsed.items.length} بند.`);
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("تعذر تحميل الصورة للـ OCR."));
+        img.src = src;
+      });
+    }
+
+    async function prepareOcrImage(imageDataUrl) {
+      const img = await loadImage(imageDataUrl);
+      const maxWidth = 1200;
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.filter = "grayscale(1) contrast(1.25)";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+      return canvas.toDataURL("image/png");
+    }
+
+    async function ocrExtractNumbers(imageDataUrl) {
+      if (!window.Tesseract?.recognize) {
+        throw new Error("مكتبة OCR غير متاحة. تأكد من تحميلها ووجود اتصال بالإنترنت.");
+      }
+      const preparedImage = await prepareOcrImage(imageDataUrl);
+      const result = await Tesseract.recognize(preparedImage, "eng", {
+        tessedit_char_whitelist: "0123456789.,",
+        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract-core.wasm.js",
+        langPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/lang-data",
+        logger: (m) => {
+          if (!dom.imageStatus) return;
+          const pct = m?.progress ? ` ${Math.round(m.progress * 100)}%` : "";
+          dom.imageStatus.textContent = `OCR: ${m.status || "جارٍ المعالجة"}${pct}`;
+        }
+      });
+      const text = result?.data?.text || "";
+      const candidates = text.match(/\d[\d.,]*/g) || [];
+      return normalizeExtractedNumbers(candidates);
+    }
+
+    function normalizeExtractedNumbers(values) {
+      const out = [];
+      for (const val of values || []) {
+        const str = extractNumberString(val);
+        if (!str) continue;
+        const num = Number(str);
+        if (Number.isFinite(num)) out.push(num);
+      }
+      return out;
+    }
+
+    function renderImageResults(results, extracted) {
+      if (!dom.imageResult) return;
+      if (!results.length) {
+        dom.imageResult.innerHTML = '<div class="text-xs text-muted">لا توجد منتجات للمقارنة.</div>';
+        return;
+      }
+
+      const extractedText = extracted.length
+        ? extracted.map(n => n.toFixed(2)).join("، ")
+        : "لا توجد أرقام واضحة";
+
+      dom.imageResult.innerHTML = `
+        <div class="text-[11px] text-muted mb-2">الأرقام المستخرجة: ${escapeHtml(extractedText)}</div>
+        <div class="grid grid-cols-1 gap-2">
+          ${results.map(r => {
+            const matched = Number.isFinite(r.matched);
+            const status = matched ? "شامل العمولة (مطابق)" : "غير مطابق";
+            const statusClass = matched ? "text-good" : "text-bad";
+            const foundText = matched ? r.matched.toFixed(2) : "-";
+            return `
+              <div class="rounded-lg border border-border/60 bg-white px-3 py-2">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-medium">${escapeHtml(r.name)}</div>
+                  <div class="font-mono text-sm font-bold dir-ltr">${r.expectedText}</div>
+                </div>
+                <div class="mt-1 text-[11px] ${statusClass}">النتيجة: ${status} | الرقم بالصورة: ${foundText}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    async function analyzeImage() {
+      const file = dom.priceImageInput?.files?.[0];
+      if (!file) {
+        alert("اختر صورة أولاً.");
+        return;
+      }
+      if (items.length === 0) {
+        alert("لا توجد منتجات للمقارنة.");
+        return;
+      }
+
+      dom.imageStatus.textContent = "جارٍ تحليل الصورة...";
+      dom.imageResult.innerHTML = "";
+
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        const extracted = await ocrExtractNumbers(dataUrl);
+        const r = compute();
+        const o = opts();
+        const rows = buildCommissionRows(r, o);
+        lastCommissionRows = rows;
+
+        const remaining = extracted.slice();
+        const results = rows.map(row => {
+          const idx = remaining.findIndex(n => Math.abs(n - row.expectedValue) <= 0.01);
+          const matched = idx >= 0 ? remaining.splice(idx, 1)[0] : null;
+          return { ...row, matched };
+        });
+
+        renderImageResults(results, extracted);
+        dom.imageStatus.textContent = "تم التحليل.";
+      } catch (err) {
+        dom.imageStatus.textContent = "تعذر تحليل الصورة.";
+        dom.imageResult.innerHTML = `<div class="text-xs text-bad">${escapeHtml(err?.message || "خطأ غير متوقع")}</div>`;
+      }
+    }
+
+    // --- Events ---
+    dom.itemsBody.addEventListener("input", (e) => {
+      const el = e.target.closest("input,select");
+      if (!el) return;
+      const id = el.getAttribute("data-id");
+      const field = el.getAttribute("data-field");
+      if (!id || !field) return;
+
+      items = items.map(it => {
+        if (it.id !== id) return it;
+
+        if (field === "sellerId") return { ...it, sellerId: el.value };
+        if (field === "name") return { ...it, name: el.value };
+        if (field === "unitGross") return { ...it, unitGross: el.value };
+        if (field === "qty") return { ...it, qty: clampInt(el.value, 0, 1_000_000) };
+        if (field === "sellerDiscType") return { ...it, sellerDiscType: el.value };
+        if (field === "sellerDiscValue") return { ...it, sellerDiscValue: el.value };
+        if (field === "sellerDiscCap") return { ...it, sellerDiscCap: el.value };
+        if (field === "couponEligible") return { ...it, couponEligible: el.value === "true" };
+        if (field === "merchantCouponApplied") return { ...it, merchantCouponApplied: el.value === "true" };
+        if (field === "returnable") return { ...it, returnable: el.value === "true" };
+        if (field === "returnWindowEnded") return { ...it, returnWindowEnded: el.value === "true" };
+        return it;
+      });
+
+      paint();
+      renderSellerManager();
+      queueAutosave();
+    });
+
+    dom.itemsBody.addEventListener("click", (e) => {
+      const btn = e.target.closest('button[data-action="delete"]');
+      if (!btn) return;
+      removeItem(btn.getAttribute("data-id"));
+    });
+
+    ["input", "change"].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (e.target.closest("#vatRate,#commissionRate,#rounded2,#decimals,#shippingGross,#feesGross,#useCoupon,#couponEligibleOnly,#couponType,#couponValue,#couponCap,#couponMin,#useMerchantCoupon,#merchantCouponType,#merchantCouponValue,#merchantCouponCap")) {
+          paint();
+          queueAutosave();
+        }
+      });
+    });
+
+    dom.btnAddItem.onclick = () => addItem();
+    dom.btnCommissionInput.onclick = () => toggleCommissionInput();
+    dom.btnImportItems.onclick = () => dom.itemsFile.click();
+    dom.itemsFile.onchange = async () => {
+      const file = dom.itemsFile.files?.[0];
+      if (!file) return;
+      try {
+        await importItemsFromFile(file);
+      } catch (err) {
+        alert(err?.message || "فشل استيراد الملف.");
+      } finally {
+        dom.itemsFile.value = "";
+      }
+    };
+    dom.btnAddSeller.onclick = () => {
+      const name = prompt("اسم التاجر:");
+      if (!name) return;
+      sellers.push({ id: uid("seller"), name: name.trim() });
+      renderSellerManager();
+      rebuildItemsTable();
+      paint();
+      queueAutosave();
+    };
+
+    dom.btnCSV.onclick = exportAll;
+    dom.btnSave.onclick = saveState;
+    dom.btnLoad.onclick = loadState;
+    if (dom.btnSaveOrderLog) dom.btnSaveOrderLog.onclick = saveOrderToLog;
+    dom.btnPrint.onclick = () => window.print();
+
+    let orderIdTimer = null;
+    async function checkOrderIdAvailability(value) {
+      if (!dom.orderIdStatus) return;
+      const id = (value || "").trim();
+      dom.orderIdStatus.dataset.state = "idle";
+      if (!id) {
+        dom.orderIdStatus.textContent = "";
+        return;
+      }
+
+      dom.orderIdStatus.textContent = "جارٍ التحقق من الرمز...";
+      dom.orderIdStatus.className = "text-[11px] mt-1 text-muted";
+
+      const { data, error } = await supabase
+        .from("order_logs")
+        .select("order_code")
+        .eq("order_code", id)
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        dom.orderIdStatus.textContent = "تعذر التحقق الآن.";
+        dom.orderIdStatus.className = "text-[11px] mt-1 text-bad";
+        dom.orderIdStatus.dataset.state = "error";
+        return;
+      }
+      if (data?.order_code) {
+        dom.orderIdStatus.textContent = "⚠️ هذا الرمز مستخدم بالفعل.";
+        dom.orderIdStatus.className = "text-[11px] mt-1 text-bad";
+        dom.orderIdStatus.dataset.state = "used";
+      } else {
+        dom.orderIdStatus.textContent = "✅ الرمز متاح.";
+        dom.orderIdStatus.className = "text-[11px] mt-1 text-good";
+        dom.orderIdStatus.dataset.state = "ok";
+      }
+    }
+
+    if (dom.externalOrderId) {
+      dom.externalOrderId.addEventListener("input", (e) => {
+        if (orderIdTimer) clearTimeout(orderIdTimer);
+        orderIdTimer = setTimeout(() => checkOrderIdAvailability(e.target.value), 450);
+      });
+    }
+    dom.btnApplyCommissionInput.onclick = () => applyCommissionInput();
+    dom.btnClearCommissionInput.onclick = () => clearCommissionInput();
+    if (dom.btnAnalyzeImage) dom.btnAnalyzeImage.onclick = () => sendAnalysisMessage();
+    if (dom.btnAttachFile) dom.btnAttachFile.onclick = () => dom.priceImageInput?.click();
+    if (dom.btnClearAttachment) dom.btnClearAttachment.onclick = () => clearChatAttachment();
+    if (dom.priceImageInput) {
+      dom.priceImageInput.onchange = () => {
+        const file = dom.priceImageInput?.files?.[0];
+        if (file) setChatAttachment(file, "file");
+      };
+    }
+    if (dom.analysisInput) {
+      dom.analysisInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendAnalysisMessage();
+        }
+      });
+      dom.analysisInput.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (file) setChatAttachment(file, "paste");
+            e.preventDefault();
+            break;
+          }
+        }
+      });
+    }
+
+    // init reset
+    dom.btnReset.onclick = () => reset();
+    dom.btnDemo.onclick = () => demo();
+
+    // --- Presets ---
+    function reset() {
+      dom.vatRate.value = "15";
+      dom.commissionRate.value = "15";
+      dom.rounded2.value = "yes";
+      dom.decimals.value = "6";
+      dom.shippingGross.value = "0";
+      dom.feesGross.value = "0";
+      dom.useCoupon.value = "no";
+      dom.couponEligibleOnly.value = "yes";
+      dom.couponType.value = "percent";
+      dom.couponValue.value = "0";
+      dom.couponCap.value = "";
+      dom.couponMin.value = "";
+      dom.useMerchantCoupon.value = "no";
+      dom.merchantCouponType.value = "percent";
+      dom.merchantCouponValue.value = "0";
+      dom.merchantCouponCap.value = "";
+
+      sellers = [
+        { id: uid("seller"), name: "تاجر أ" },
+        { id: uid("seller"), name: "تاجر ب" },
+      ];
+
+      items = [];
+      addItem({ sellerId: sellers[0].id, name: "منتج 1", unitGross: "11.5", qty: 1, sellerDiscType: "none", sellerDiscValue: "0", sellerDiscCap: "", couponEligible: true, merchantCouponApplied: false, returnable: true, returnWindowEnded: false });
+      addItem({ sellerId: sellers[1].id, name: "منتج 2", unitGross: "57.5", qty: 2, sellerDiscType: "percent", sellerDiscValue: "10", sellerDiscCap: "", couponEligible: true, merchantCouponApplied: false, returnable: false, returnWindowEnded: false });
+
+      renderSellerManager();
+      rebuildItemsTable();
+      paint();
+      queueAutosave();
+    }
+
+    function demo() {
+      reset();
+      dom.shippingGross.value = "25";
+      dom.useCoupon.value = "yes";
+      dom.couponType.value = "percent";
+      dom.couponValue.value = "5";
+      dom.couponMin.value = "50";
+      dom.useMerchantCoupon.value = "yes";
+      dom.merchantCouponType.value = "fixed";
+      dom.merchantCouponValue.value = "10";
+      dom.merchantCouponCap.value = "10";
+      items = items.map((it, idx) => idx === 0 ? { ...it, merchantCouponApplied: true } : it);
+      rebuildItemsTable();
+      paint();
+      queueAutosave();
+    }
+
+    // init
+    renderSellerManager();
+    rebuildItemsTable();
+    reset();
+  </script>
+</body>
+
+</html>

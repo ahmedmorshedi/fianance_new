@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64" role="img" aria-label="Ahmed Mourshedy logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g)"/>
+  <path d="M20 46 L32 18 L44 46" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="24" y1="34" x2="40" y2="34" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="49" cy="16" r="2.6" fill="#ffffff" opacity="0.9"/>
+  <text x="78" y="39" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a" letter-spacing="0.2">Ahmed</text>
+  <text x="164" y="39" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#1d4ed8" letter-spacing="0.2">Mourshedy</text>
+</svg>

@@ -1,0 +1,83 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ماتريل | Finance QA Suite</title>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <div class="hd">
+        <h2>لوحة التحكم</h2>
+        <div class="pills">
+          <span class="pill"><strong>Exact</strong> حسابات دقيقة</span>
+          <span class="pill"><strong>Responsive</strong> تصميم احترافي</span>
+          <span class="pill"><strong>CSV</strong> تصدير تقارير</span>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="grid">
+          <div class="card" style="box-shadow:none">
+            <div class="hd"><h2>1) خصم المنتج (Product Pricing)</h2></div>
+            <div class="bd">
+              <div class="hint">
+                يحسب خصم البائع (نسبة/مبلغ) مع شروط الخصم، ويخرج السعر النهائي للعرض في صفحة المنتج.
+              </div>
+              <div class="hr"></div>
+              <a class="btn" href="./page1-product-pricing.html">فتح الصفحة</a>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none">
+            <div class="hd"><h2>2) السلة/الدفع (Cart & Checkout)</h2></div>
+            <div class="bd">
+              <div class="hint">
+                متعدد البائعين + كوبون الدفع + VAT + عمولة على السعر شامل الضريبة بشرط (غير قابل للاسترجاع أو مدة الاسترجاع انتهت).
+              </div>
+              <div class="hr"></div>
+              <a class="btn" href="./page2-checkout.html">فتح الصفحة</a>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none">
+            <div class="hd"><h2>3) الاسترجاعات (Refunds)</h2></div>
+            <div class="bd">
+              <div class="hint">
+                حساب الاسترجاع بالتفصيل (منتج + شحن + رسوم) وتأثيره على الضريبة والعمولة، مع CSV.
+              </div>
+              <div class="hr"></div>
+              <a class="btn" href="./page3-refunds.html">فتح الصفحة</a>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none">
+            <div class="hd"><h2>ملاحظات QA</h2></div>
+            <div class="bd">
+              <ul class="hint" style="margin:0;padding-right:18px;line-height:1.9">
+                <li>التقريب “عرض فقط” — الحسابات دائمًا Exact.</li>
+                <li>تصدير CSV للـ Items والـ Summary للمقارنة مع النظام.</li>
+                <li>كل الصفحات تشترك في نفس Header/Theme.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="footerNote">
+          جاهز للمرحلة التالية: سأرسل لك صفحة خصم المنتج كاملة بتصميم مطابق وبنفس المحرك.
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script type="module">
+  import { renderAppShell } from "./app-shell.js";
+  renderAppShell({
+    active: "home",
+    title: "الرئيسية",
+    subtitle: "اختر صفحة الحساب المطلوبة. كل الصفحات مرتبطة بنفس التصميم ونفس محرك الدقة."
+  });
+</script>
+</body>
+</html>

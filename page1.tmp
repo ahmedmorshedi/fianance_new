@@ -1,0 +1,395 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Ù…Ø§ØªØ±ÙŠÙ„ | Ø®ØµÙ… Ø§Ù„Ù…Ù†ØªØ¬</title>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="grid">
+      <!-- Settings + Inputs -->
+      <section class="card">
+        <div class="hd">
+          <h2>Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ù†ØªØ¬ + Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹</h2>
+          <div class="btns">
+            <button class="btn2" id="btnDemo">Ù…Ø«Ø§Ù„ Ø¥Ø±Ø´Ø§Ø¯ÙŠ</button>
+            <button class="btn2" id="btnReset">Ø¥Ø¹Ø§Ø¯Ø© Ø¶Ø¨Ø·</button>
+            <button class="btn2" id="btnPrint">Ø·Ø¨Ø§Ø¹Ø©</button>
+            <button class="btn" id="btnCSV">ØªØµØ¯ÙŠØ± CSV</button>
+          </div>
+        </div>
+        <div class="bd">
+
+          <div class="row">
+            <label>VAT % (Ø¶Ø±ÙŠØ¨Ø© Ø§Ù„Ù‚ÙŠÙ…Ø© Ø§Ù„Ù…Ø¶Ø§ÙØ©)
+              <input id="vatRate" inputmode="decimal" type="text" value="15"/>
+            </label>
+            <label>Ø¹Ø±Ø¶ Ø§Ù„Ø£Ø±Ù‚Ø§Ù… Ù…Ù‚Ø±Ø¨Ø© Ù„Ø±Ù‚Ù…ÙŠÙ†ØŸ
+              <select id="rounded2">
+                <option value="no" selected>Ù„Ø§ (Ø¹Ø±Ø¶ Exact)</option>
+                <option value="yes">Ù†Ø¹Ù… (2 decimals)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label>Ø¹Ø¯Ø¯ Ø§Ù„Ù…Ù†Ø§Ø²Ù„ Ø¹Ù†Ø¯ Ø¹Ø¯Ù… Ø§Ù„ØªÙ‚Ø±ÙŠØ¨
+              <input id="decimals" inputmode="numeric" type="text" value="6"/>
+            </label>
+            <label>Ø§Ù„Ø¹Ù…Ù„Ø©
+              <select id="currency">
+                <option value="SAR" selected>SAR</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <label>Ø§Ø³Ù… Ø§Ù„ØªØ§Ø¬Ø±
+              <input id="sellerName" type="text" value="ØªØ§Ø¬Ø± Ø£"/>
+            </label>
+            <label>Ø§Ø³Ù… Ø§Ù„Ù…Ù†ØªØ¬
+              <input id="productName" type="text" value="Ù…Ù†ØªØ¬ ØªØ¬Ø±ÙŠØ¨ÙŠ"/>
+            </label>
+          </div>
+
+          <div class="row">
+            <label>Ø³Ø¹Ø± Ø§Ù„Ù…Ù†ØªØ¬ Ø§Ù„Ø°ÙŠ ÙŠØ¶Ø¹Ù‡ Ø§Ù„Ø¨Ø§Ø¦Ø¹ (Gross Ø´Ø§Ù…Ù„ Ø§Ù„Ø¶Ø±ÙŠØ¨Ø©)
+              <input id="sellerGrossPrice" inputmode="decimal" type="text" value="11.5"/>
+              <div class="small">Ù…Ø«Ø§Ù„: ØºÙŠØ± Ø´Ø§Ù…Ù„ = 10 â†’ Ø´Ø§Ù…Ù„ = 11.5 Ø¹Ù†Ø¯ VAT 15%</div>
+            </label>
+
+            <label>Ø§Ù„ÙƒÙ…ÙŠØ©
+              <input id="qty" inputmode="numeric" type="text" value="1"/>
+            </label>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <label>Ù‡Ù„ Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹ Ù…ÙØ¹Ù„ØŸ
+              <select id="discountActive">
+                <option value="yes" selected>Ù†Ø¹Ù…</option>
+                <option value="no">Ù„Ø§</option>
+              </select>
+            </label>
+
+            <label>Ù†ÙˆØ¹ Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹
+              <select id="discountType">
+                <option value="percent" selected>Ù†Ø³Ø¨Ø© %</option>
+                <option value="fixed">Ù…Ø¨Ù„Øº Ø«Ø§Ø¨Øª</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label>Ù‚ÙŠÙ…Ø© Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹
+              <input id="discountValue" inputmode="decimal" type="text" value="10"/>
+              <div class="small">Ù„Ùˆ Ù†Ø³Ø¨Ø©: Ø§ÙƒØªØ¨ 10 = 10% | Ù„Ùˆ Ù…Ø¨Ù„Øº: Ø§ÙƒØªØ¨ 20 = 20 Ø±ÙŠØ§Ù„</div>
+            </label>
+
+            <label>Cap (Ø­Ø¯ Ø£Ù‚ØµÙ‰ Ù„Ù„Ø®ØµÙ…) Ø§Ø®ØªÙŠØ§Ø±ÙŠ
+              <input id="discountCap" inputmode="decimal" type="text" placeholder="Ø§ØªØ±ÙƒÙ‡ ÙØ§Ø±Øº"/>
+            </label>
+          </div>
+
+          <div class="row">
+            <label>Ø­Ø¯ Ø£Ø¯Ù†Ù‰ Ù„Ù„ÙƒÙ…ÙŠØ© Ù„ØªÙØ¹ÙŠÙ„ Ø§Ù„Ø®ØµÙ… (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)
+              <input id="minQty" inputmode="numeric" type="text" value="1"/>
+            </label>
+
+            <label>Ù…Ù„Ø§Ø­Ø¸Ø§Øª/Ø´Ø±ÙˆØ· (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)
+              <input id="notes" type="text" placeholder="Ù…Ø«Ø§Ù„: Ø®ØµÙ… Ø®Ø§Øµ Ø¹Ù„Ù‰ Ù…Ù†ØªØ¬Ø§Øª Ù…Ø­Ø¯Ø¯Ø©"/>
+            </label>
+          </div>
+
+          <div class="footerNote">
+            âœ… Ù‡Ø°Ù‡ Ø§Ù„ØµÙØ­Ø© ØªÙ…Ø«Ù„ â€œØ­Ø³Ø§Ø¨ Ø§Ù„Ø®ØµÙ… ÙÙŠ ØµÙØ­Ø© Ø§Ù„Ù…Ù†ØªØ¬â€ ÙÙ‚Ø·.  
+            Ø¨Ø¹Ø¯ Ø°Ù„Ùƒ ÙÙŠ ØµÙØ­Ø© Ø§Ù„Ø³Ù„Ø©/Ø§Ù„Ø¯ÙØ¹ Ø³ÙŠØªÙ… Ø¥Ø¶Ø§ÙØ© â€œØ§Ù„ÙƒÙˆØ¨ÙˆÙ† + Ø§Ù„Ø¹Ù…ÙˆÙ„Ø© + ÙÙˆØ§ØªÙŠØ± Ø§Ù„Ø¹Ù…ÙˆÙ„Ø© ÙˆØ§Ù„Ø´Ø­Ù†â€ Ø¥Ù† ÙˆØ¬Ø¯Øª.
+          </div>
+        </div>
+      </section>
+
+      <!-- Outputs -->
+      <section class="card">
+        <div class="hd">
+          <h2>Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø­Ø³Ø§Ø¨ (Ø¨Ø¯Ù‚Ø© Ø¹Ø§Ù„ÙŠØ©)</h2>
+          <div class="pills">
+            <span class="pill"><strong>Exact</strong> Ø¯Ø§Ø®Ù„ÙŠÙ‹Ø§</span>
+            <span class="pill" id="pillCheck">ØªØ­Ù‚Ù‚: ...</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="t">Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø³Ø¹Ø± Ø§Ù„Ù…Ù†ØªØ¬ Ù‚Ø¨Ù„ Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹ (Gross)</div>
+              <div class="v mono" id="outBeforeGross">0</div>
+            </div>
+            <div class="kpi">
+              <div class="t">Ù‚ÙŠÙ…Ø© Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹ (Gross)</div>
+              <div class="v mono" id="outDiscountGross">0</div>
+            </div>
+
+            <div class="kpi">
+              <div class="t">Ø³Ø¹Ø± Ø§Ù„Ù…Ù†ØªØ¬ Ø¨Ø¹Ø¯ Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹ (Gross)</div>
+              <div class="v mono" id="outAfterGross">0</div>
+            </div>
+            <div class="kpi">
+              <div class="t">VAT Ø¹Ù„Ù‰ Ø§Ù„Ù…Ù†ØªØ¬ Ø¨Ø¹Ø¯ Ø§Ù„Ø®ØµÙ…</div>
+              <div class="v mono" id="outVatAfter">0</div>
+            </div>
+
+            <div class="kpi">
+              <div class="t">Ø³Ø¹Ø± Ø§Ù„Ù…Ù†ØªØ¬ Ø¨Ø¹Ø¯ Ø§Ù„Ø®ØµÙ… (Net Ø¨Ø¯ÙˆÙ† Ø¶Ø±ÙŠØ¨Ø©)</div>
+              <div class="v mono" id="outNetAfter">0</div>
+            </div>
+            <div class="kpi">
+              <div class="t">ØªØ­Ù‚Ù‚ (Before - Discount - After)</div>
+              <div class="v mono" id="outCheck">0</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <section class="card" style="box-shadow:none;border-radius:16px">
+            <div class="hd" style="border-radius:16px">
+              <h2>ØªÙØµÙŠÙ„ Ø¥Ø±Ø´Ø§Ø¯ÙŠ (Ù„Ù…Ø§Ø°Ø§ 10 â†” 11.5)</h2>
+              <div class="hint">Ø¹Ù†Ø¯ VAT=15%: Gross = Net Ã— 1.15</div>
+            </div>
+            <div class="bd">
+              <div class="hint">
+                Ø¥Ø°Ø§ Ø£Ø¯Ø®Ù„Øª 11.5 (Ø´Ø§Ù…Ù„ Ø§Ù„Ø¶Ø±ÙŠØ¨Ø©) ÙØ¥Ù†:
+                <div class="mono" id="outExplain1" style="margin-top:8px"></div>
+                ÙˆØ¥Ø°Ø§ Ø£Ø¯Ø®Ù„Øª ÙƒÙ…ÙŠØ© > 1 ÙÙƒÙ„ Ø§Ù„Ù‚ÙŠÙ… ØªØªØ¶Ø§Ø¹Ù ØªÙ„Ù‚Ø§Ø¦ÙŠÙ‹Ø§.
+              </div>
+            </div>
+          </section>
+
+          <div class="footerNote">
+            âœ… ÙŠÙ…ÙƒÙ†Ùƒ ØªØµØ¯ÙŠØ± CSV Ù„Ù„Ø§Ø­ØªÙØ§Ø¸ Ø¨Ø§Ù„Ù…Ø¯Ø®Ù„Ø§Øª ÙˆØ§Ù„Ù†ØªØ§Ø¦Ø¬ØŒ ÙˆÙ…Ù‚Ø§Ø±Ù†ØªÙ‡Ø§ Ø¨Ø£Ø±Ù‚Ø§Ù… Ø§Ù„Ù†Ø¸Ø§Ù….
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+<script type="module">
+  import { renderAppShell } from "./app-shell.js";
+  import { Rat, ratFromDecimal, ratFromPercent, clampInt, formatMoney, exportCSV } from "./utils.js";
+
+  renderAppShell({
+    active: "product",
+    title: "Ø®ØµÙ… Ø§Ù„Ù…Ù†ØªØ¬ (Product Pricing)",
+    subtitle: "Ø­Ø³Ø§Ø¨ Ø®ØµÙ… Ø§Ù„Ø¨Ø§Ø¦Ø¹ Ø¹Ù„Ù‰ Ø§Ù„Ù…Ù†ØªØ¬ (Ù†Ø³Ø¨Ø©/Ù…Ø¨Ù„Øº) + Ø´Ø±ÙˆØ· (Cap / Min Qty) + Ø§Ø³ØªØ®Ø±Ø§Ø¬ Net/VAT Ù…Ù† Gross. ÙŠØ¯Ø¹Ù… Toggle Ù„Ù„ØªÙ‚Ø±ÙŠØ¨ + CSV."
+  });
+
+  const $ = (id)=>document.getElementById(id);
+
+  const dom = {
+    vatRate: $("vatRate"),
+    rounded2: $("rounded2"),
+    decimals: $("decimals"),
+    currency: $("currency"),
+    sellerName: $("sellerName"),
+    productName: $("productName"),
+    sellerGrossPrice: $("sellerGrossPrice"),
+    qty: $("qty"),
+    discountActive: $("discountActive"),
+    discountType: $("discountType"),
+    discountValue: $("discountValue"),
+    discountCap: $("discountCap"),
+    minQty: $("minQty"),
+    notes: $("notes"),
+
+    outBeforeGross: $("outBeforeGross"),
+    outDiscountGross: $("outDiscountGross"),
+    outAfterGross: $("outAfterGross"),
+    outVatAfter: $("outVatAfter"),
+    outNetAfter: $("outNetAfter"),
+    outCheck: $("outCheck"),
+    outExplain1: $("outExplain1"),
+    pillCheck: $("pillCheck"),
+
+    btnDemo: $("btnDemo"),
+    btnReset: $("btnReset"),
+    btnPrint: $("btnPrint"),
+    btnCSV: $("btnCSV"),
+  };
+
+  function opts(){
+    return {
+      rounded2: dom.rounded2.value==="yes",
+      decimals: Math.max(0, Math.min(30, parseInt(dom.decimals.value,10) || 6)),
+      currency: dom.currency.value || "SAR"
+    };
+  }
+
+  function vatFactor(){
+    const vat = ratFromPercent(dom.vatRate.value);
+    return Rat.one().add(vat);
+  }
+
+  function compute(){
+    const o = opts();
+    const vf = vatFactor();
+
+    const unitGross = ratFromDecimal(dom.sellerGrossPrice.value);
+    const qty = clampInt(dom.qty.value, 0, 1_000_000);
+    const lineBeforeGross = unitGross.mul(new Rat(BigInt(qty),1n));
+
+    // Seller discount
+    let discGross = Rat.zero();
+    const active = dom.discountActive.value==="yes";
+    const minQty = clampInt(dom.minQty.value, 1, 1_000_000);
+
+    if(active && qty >= minQty){
+      if(dom.discountType.value==="percent"){
+        const p = ratFromPercent(dom.discountValue.value);
+        discGross = lineBeforeGross.mul(p);
+      }else{
+        discGross = ratFromDecimal(dom.discountValue.value);
+      }
+
+      if(dom.discountCap.value.trim()!==""){
+        const cap = ratFromDecimal(dom.discountCap.value);
+        discGross = discGross.min(cap);
+      }
+
+      discGross = discGross.min(lineBeforeGross);
+    }
+
+    const lineAfterGross = lineBeforeGross.sub(discGross);
+
+    // Extract Net/VAT from Gross
+    const lineAfterNet = lineAfterGross.div(vf);
+    const lineAfterVAT = lineAfterGross.sub(lineAfterNet);
+
+    // Check
+    const check = lineBeforeGross.sub(discGross).sub(lineAfterGross);
+
+    dom.outBeforeGross.textContent = formatMoney(lineBeforeGross, o);
+    dom.outDiscountGross.textContent = formatMoney(discGross, o);
+    dom.outAfterGross.textContent = formatMoney(lineAfterGross, o);
+    dom.outNetAfter.textContent = formatMoney(lineAfterNet, o);
+    dom.outVatAfter.textContent = formatMoney(lineAfterVAT, o);
+    dom.outCheck.textContent = formatMoney(check, o);
+
+    const ok = check.isZero();
+    dom.pillCheck.textContent = ok ? "ØªØ­Ù‚Ù‚ âœ…" : "ØªØ­Ù‚Ù‚ âŒ";
+    dom.pillCheck.className = "pill " + (ok ? "ok" : "bad");
+
+    // Explanation example: 11.5 / 1.15 = 10
+    const exNet = unitGross.div(vf);
+    const exVat = unitGross.sub(exNet);
+    dom.outExplain1.textContent =
+      `Net = Gross / (1+VAT) = ${unitGross.toDecimal(6,"cut")} / ${vf.toDecimal(6,"cut")} = ${exNet.toDecimal(6,"cut")}  | VAT = ${exVat.toDecimal(6,"cut")}`;
+  }
+
+  function reset(){
+    dom.vatRate.value="15";
+    dom.rounded2.value="no";
+    dom.decimals.value="6";
+    dom.currency.value="SAR";
+    dom.sellerName.value="ØªØ§Ø¬Ø± Ø£";
+    dom.productName.value="Ù…Ù†ØªØ¬ ØªØ¬Ø±ÙŠØ¨ÙŠ";
+    dom.sellerGrossPrice.value="11.5";
+    dom.qty.value="1";
+    dom.discountActive.value="yes";
+    dom.discountType.value="percent";
+    dom.discountValue.value="10";
+    dom.discountCap.value="";
+    dom.minQty.value="1";
+    dom.notes.value="";
+    compute();
+  }
+
+  function demo(){
+    reset();
+    dom.productName.value="Ù…Ù†ØªØ¬ Ø§Ø³ØªØ±Ø´Ø§Ø¯ÙŠ";
+    dom.sellerGrossPrice.value="13.255"; // Ù…Ø«Ø§Ù„: Ø³Ø¹Ø± Ø¨Ø¹Ø¯ Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø¹Ù…ÙˆÙ„Ø© ÙÙŠ Ø£Ù†Ø¸Ù…Ø© Ù…Ø¹ÙŠÙ†Ø© (Ù„Ù„ØªØ¬Ø±Ø¨Ø©)
+    dom.qty.value="2";
+    dom.discountType.value="fixed";
+    dom.discountValue.value="5";
+    dom.discountCap.value="10";
+    dom.minQty.value="2";
+    compute();
+  }
+
+  function exportIt(){
+    const o = opts();
+    const vf = vatFactor();
+
+    const unitGross = ratFromDecimal(dom.sellerGrossPrice.value);
+    const qty = clampInt(dom.qty.value, 0, 1_000_000);
+    const beforeGross = unitGross.mul(new Rat(BigInt(qty),1n));
+
+    // compute again to export exact values
+    let discGross = Rat.zero();
+    const active = dom.discountActive.value==="yes";
+    const minQty = clampInt(dom.minQty.value, 1, 1_000_000);
+
+    if(active && qty >= minQty){
+      if(dom.discountType.value==="percent") discGross = beforeGross.mul(ratFromPercent(dom.discountValue.value));
+      else discGross = ratFromDecimal(dom.discountValue.value);
+
+      if(dom.discountCap.value.trim()!==""){
+        discGross = discGross.min(ratFromDecimal(dom.discountCap.value));
+      }
+      discGross = discGross.min(beforeGross);
+    }
+
+    const afterGross = beforeGross.sub(discGross);
+    const afterNet = afterGross.div(vf);
+    const afterVat = afterGross.sub(afterNet);
+
+    const rows = [{
+      SellerName: dom.sellerName.value,
+      ProductName: dom.productName.value,
+      UnitGrossInput: dom.sellerGrossPrice.value,
+      Qty: String(qty),
+      DiscountActive: dom.discountActive.value,
+      DiscountType: dom.discountType.value,
+      DiscountValue: dom.discountValue.value,
+      DiscountCap: dom.discountCap.value,
+      MinQty: dom.minQty.value,
+      VATRate: dom.vatRate.value,
+
+      BeforeGross: beforeGross.toDecimal(12,"cut"),
+      SellerDiscountGross: discGross.toDecimal(12,"cut"),
+      AfterGross: afterGross.toDecimal(12,"cut"),
+      AfterNet: afterNet.toDecimal(12,"cut"),
+      AfterVAT: afterVat.toDecimal(12,"cut"),
+
+      DisplayRounded2: o.rounded2 ? "YES" : "NO",
+      DisplayDecimals: String(o.decimals),
+      Notes: dom.notes.value
+    }];
+
+    exportCSV("product_pricing.csv",
+      Object.keys(rows[0]),
+      rows
+    );
+  }
+
+  // events
+  ["input","change"].forEach(evt=>{
+    document.addEventListener(evt, (e)=>{
+      if(e.target.closest("input,select")) compute();
+    });
+  });
+
+  dom.btnReset.addEventListener("click", reset);
+  dom.btnDemo.addEventListener("click", demo);
+  dom.btnCSV.addEventListener("click", exportIt);
+  dom.btnPrint.addEventListener("click", ()=>window.print());
+
+  reset();
+</script>
+</body>
+</html>
+

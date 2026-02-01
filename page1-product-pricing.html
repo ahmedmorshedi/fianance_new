@@ -1,0 +1,598 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ahmed Mourshedy | تسعير المنتج</title>
+  <link rel="stylesheet" href="./dist/output.css" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="bg-bg text-text min-h-screen">
+  <div class="container max-w-7xl mx-auto p-6 flex flex-col gap-4">
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-4">
+      <!-- Settings + Inputs -->
+      <section class="card-base">
+        <div
+          class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+          <h2 class="font-bold text-sm m-0">بيانات المنتج + خصم البائع</h2>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnDemo"><i class="ph ph-magic-wand"></i>
+              مثال</button>
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnReset"><i
+                class="ph ph-arrow-counter-clockwise"></i> ضبط</button>
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnPrint"><i class="ph ph-printer"></i>
+              طباعة</button>
+            <button class="btn-primary py-1.5 px-2.5 text-[11px]" id="btnCSV"><i class="ph ph-file-csv"></i>
+              CSV</button>
+          </div>
+        </div>
+        <div class="p-4 flex flex-col gap-4">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="vatRate">VAT % (ضريبة القيمة المضافة)
+                <span class="text-bad">*</span></label>
+              <input id="vatRate" inputmode="decimal" type="text" placeholder="15" value="15" class="input-base" />
+              <div class="error-msg" id="err_vatRate">القيمة مطلوبة</div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="commissionRate">نسبة العمولة %
+                (Commission) <span class="text-bad">*</span></label>
+              <input id="commissionRate" inputmode="decimal" type="text" placeholder="0" value="0" class="input-base" />
+              <div class="error-msg" id="err_commissionRate">القيمة مطلوبة</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="rounded2">عرض الأرقام مقربة
+                لرقمين؟</label>
+              <select id="rounded2" class="input-base">
+                <option value="no" selected>لا (عرض Exact)</option>
+                <option value="yes">نعم (2 decimals)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="decimals">عدد المنازل عند عدم
+                التقريب</label>
+              <input id="decimals" inputmode="numeric" type="text" placeholder="6" value="6" class="input-base" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="currency">العملة</label>
+              <select id="currency" class="input-base">
+                <option value="SAR" selected>SAR</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+            <!-- Empty slot for alignment or future use -->
+          </div>
+
+          <div class="h-px bg-border my-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="sellerName">اسم التاجر <span
+                  class="text-bad">*</span></label>
+              <input id="sellerName" type="text" placeholder="مثال: متجر الأناقة" value="تاجر أ" class="input-base" />
+              <div class="error-msg" id="err_sellerName">اسم التاجر مطلوب</div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="productName">اسم المنتج <span
+                  class="text-bad">*</span></label>
+              <input id="productName" type="text" placeholder="مثال: قميص قطن فاخر" value="منتج تجريبي"
+                class="input-base" />
+              <div class="error-msg" id="err_productName">اسم المنتج مطلوب</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="sellerGrossPrice">سعر المنتج الذي يضعه
+                البائع (Gross) <span class="text-bad">*</span></label>
+              <input id="sellerGrossPrice" inputmode="decimal" type="text" placeholder="مثال: 100.00" value="11.5"
+                class="input-base" />
+              <div class="input-helper">السعر شامل الضريبة (VAT included)</div>
+              <div class="error-msg" id="err_sellerGrossPrice">السعر مطلوب وأكبر من 0</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="qty">الكمية <span
+                  class="text-bad">*</span></label>
+              <input id="qty" inputmode="numeric" type="text" placeholder="1" value="1" class="input-base" />
+              <div class="error-msg" id="err_qty">الكمية مطلوبة</div>
+            </div>
+          </div>
+
+          <div class="h-px bg-border my-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="discountActive">هل خصم البائع
+                مفعل؟</label>
+              <select id="discountActive" class="input-base">
+                <option value="yes" selected>نعم</option>
+                <option value="no">لا</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="discountType">نوع خصم البائع</label>
+              <select id="discountType" class="input-base">
+                <option value="percent" selected>نسبة %</option>
+                <option value="fixed">مبلغ ثابت</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="discountValue">قيمة خصم البائع</label>
+              <input id="discountValue" inputmode="decimal" type="text" placeholder="0" value="10" class="input-base" />
+              <div class="input-helper">لو نسبة: اكتب 10 = 10% | لو مبلغ: اكتب 20 = 20 ريال</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="discountCap">Cap (حد أقصى للخصم)</label>
+              <input id="discountCap" inputmode="decimal" type="text" placeholder="اختياري (مثال: 50)"
+                class="input-base" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="minQty">حد أدنى للكمية لتفعيل
+                الخصم</label>
+              <input id="minQty" inputmode="numeric" type="text" placeholder="1" value="1" class="input-base" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="notes">ملاحظات/شروط</label>
+              <input id="notes" type="text" placeholder="اختياري: ملاحظات داخلية" class="input-base" />
+            </div>
+          </div>
+
+          <div
+            class="mt-2 text-xs text-muted leading-relaxed bg-blue-50/50 p-4 rounded-lg border border-blue-100/50 flex gap-3 items-start">
+            <i class="ph-fill ph-info text-accent text-lg mt-0.5"></i>
+            <div>
+              <strong class="text-accent block mb-1">ملاحظة هامة:</strong>
+              هذه الصفحة تمثل “حساب الخصم في صفحة المنتج” فقط.
+              بعد ذلك في صفحة السلة/الدفع سيتم إضافة “الكوبون + العمولة + فواتير العمولة والشحن” إن وجدت.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Outputs -->
+      <section class="card-base h-fit">
+        <div
+          class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+          <h2 class="font-bold text-sm m-0">نتائج الحساب (بدقة عالية)</h2>
+          <div class="flex gap-2 flex-wrap">
+            <span class="chip text-[11px]"><strong>Exact</strong> داخليًا</span>
+            <span class="chip text-[11px]" id="pillCheck">تحقق: ...</span>
+          </div>
+        </div>
+        <div class="p-4 flex flex-col gap-4">
+          <!-- Section 1: Detailed Seller Breakdown -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider mb-2 border-b border-border pb-1">تفاصيل
+              البائع</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="border border-border rounded-lg p-2.5 bg-gray-50/50 flex flex-col">
+                <div class="text-[10px] text-muted">إجمالي سعر المنتج قبل الخصم (Gross)</div>
+                <div class="font-mono text-xs font-bold text-text dir-ltr text-right" id="outBeforeGross">0</div>
+              </div>
+              <div class="border border-border rounded-lg p-2.5 bg-gray-50/50 flex flex-col">
+                <div class="text-[10px] text-muted">قيمة الخصم (Gross)</div>
+                <div class="font-mono text-xs font-bold text-red-500 dir-ltr text-right" id="outDiscountGross">0</div>
+              </div>
+
+              <div
+                class="border border-indigo-100 rounded-lg p-2.5 bg-indigo-50/30 flex flex-col col-span-1 sm:col-span-2">
+                <div class="flex justify-between items-center">
+                  <div class="text-[11px] text-indigo-900 font-medium">سعر البائع بعد الخصم (Seller Price)</div>
+                  <div class="font-mono text-sm font-bold text-indigo-700 dir-ltr" id="outAfterGross">0</div>
+                </div>
+                <div class="flex gap-4 mt-1 border-t border-indigo-100/50 pt-1">
+                  <div class="text-[10px] text-muted">Net: <span class="font-mono text-text" id="outNetAfter">0</span>
+                  </div>
+                  <div class="text-[10px] text-muted">VAT: <span class="font-mono text-text" id="outVatAfter">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border border-border rounded-lg p-2.5 bg-gray-50/50 flex flex-col">
+                <div class="text-[10px] text-muted">صافي للبائع (Seller Payout)</div>
+                <div class="font-mono text-xs font-bold text-text dir-ltr text-right" id="outSellerPayout">0</div>
+              </div>
+              <div class="border border-border rounded-lg p-2.5 bg-gray-50/50 flex flex-col">
+                <div class="text-[10px] text-muted">التحقق (Check)</div>
+                <div class="font-mono text-xs text-muted dir-ltr text-right" id="outCheck">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Commission & Customer Final -->
+          <div class="space-y-3 pt-2">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider mb-2 border-b border-border pb-1">العميل
+              والعمولة</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="border border-orange-100 rounded-lg p-2.5 bg-orange-50/30 flex flex-col justify-center">
+                <div class="text-[10px] text-orange-800">قيمة العمولة (Commission)</div>
+                <div class="font-mono text-sm font-bold text-orange-700 dir-ltr text-right" id="outCommission">0</div>
+              </div>
+
+              <!-- Hero Card for Final Price -->
+              <div
+                class="col-span-1 sm:col-span-2 border border-accent/30 rounded-xl p-4 bg-gradient-to-br from-accent/10 to-transparent shadow-sm flex flex-col gap-1 relative overflow-hidden group hover:shadow-md transition-all">
+                <div
+                  class="absolute -right-6 -top-6 w-24 h-24 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-colors">
+                </div>
+
+                <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                  <div class="flex items-center gap-2 text-accent-dark">
+                    <i class="ph-fill ph-tag text-lg"></i>
+                    <div class="font-bold text-sm">سعر المنتج للعميل (شامل الضريبة والعمولة)</div>
+                  </div>
+                  <div class="font-mono text-2xl font-black text-accent dir-ltr tracking-tight" id="outFinalCustomer">0
+                  </div>
+                </div>
+                <div class="relative z-10 text-[10px] text-muted mt-1 mr-7">
+                  هذا هو السعر النهائي الذي يظهر للعميل في واجهة المتجر.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-px bg-border my-1"></div>
+
+        <section class="border border-border rounded-2xl overflow-hidden bg-white shadow-none">
+          <div class="bg-gray-50/80 p-3 border-b border-border flex justify-between items-center">
+            <h2 class="font-bold text-xs">تفصيل إرشادي (لماذا 10 ↔ 11.5)</h2>
+            <div class="text-[10px] text-muted">عند VAT=15%: Gross = Net × 1.15</div>
+          </div>
+          <div class="p-3 bg-white">
+            <div class="text-xs text-muted leading-relaxed">
+              إذا أدخلت 11.5 (شامل الضريبة) فإن:
+              <div class="font-mono text-text mt-2 dir-ltr text-left bg-gray-50 p-2 rounded border border-gray-100"
+                id="outExplain1"></div>
+              <div class="mt-2">وإذا أدخلت كمية > 1 فكل القيم تتضاعف تلقائيًا.</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="text-xs text-muted leading-relaxed">
+          ✅ يمكنك تصدير CSV للاحتفاظ بالمدخلات والنتائج، ومقارنتها بأرقام النظام.
+        </div>
+    </div>
+    </section>
+  </div>
+
+  </div>
+
+  <script type="module">
+    import { renderAppShell } from "./app-shell.js";
+    import { requireUser } from "./supabase-client.js";
+
+    requireUser("./login.html");
+    import { Rat, ratFromDecimal, ratFromPercent, clampInt, formatMoney, exportCSV } from "./utils.js";
+
+    renderAppShell({
+      active: "product",
+      title: "خصم المنتج (Product Pricing)",
+      subtitle: "حساب خصم البائع على المنتج (نسبة/مبلغ) + شروط (Cap / Min Qty) + استخراج Net/VAT من Gross. يدعم Toggle للتقريب + CSV."
+    });
+
+    const $ = (id) => document.getElementById(id);
+
+    const dom = {
+      vatRate: $("vatRate"),
+      commissionRate: $("commissionRate"),
+      rounded2: $("rounded2"),
+      decimals: $("decimals"),
+      currency: $("currency"),
+      sellerName: $("sellerName"),
+      productName: $("productName"),
+      sellerGrossPrice: $("sellerGrossPrice"),
+      qty: $("qty"),
+      discountActive: $("discountActive"),
+      discountType: $("discountType"),
+      discountValue: $("discountValue"),
+      discountCap: $("discountCap"),
+      minQty: $("minQty"),
+      notes: $("notes"),
+
+      outBeforeGross: $("outBeforeGross"),
+      outDiscountGross: $("outDiscountGross"),
+      outAfterGross: $("outAfterGross"), // Seller Price after Discount
+      outVatAfter: $("outVatAfter"),
+      outNetAfter: $("outNetAfter"),
+      outCheck: $("outCheck"),
+      outCommission: $("outCommission"),
+      outFinalCustomer: $("outFinalCustomer"), // New: Customer Price
+      outSellerPayout: $("outSellerPayout"),
+      outExplain1: $("outExplain1"),
+      pillCheck: $("pillCheck"),
+
+      btnDemo: $("btnDemo"),
+      btnReset: $("btnReset"),
+      btnPrint: $("btnPrint"),
+      btnCSV: $("btnCSV"),
+    };
+
+    function opts() {
+      return {
+        rounded2: dom.rounded2.value === "yes",
+        decimals: Math.max(0, Math.min(30, parseInt(dom.decimals.value, 10) || 6)),
+        currency: dom.currency.value || "SAR"
+      };
+    }
+
+    function vatFactor() {
+      const v = dom.vatRate.value.trim();
+      if (!v) return Rat.one();
+      const vat = ratFromPercent(v);
+      return Rat.one().add(vat);
+    }
+
+    // Validation
+    function validate() {
+      let valid = true;
+      const required = [
+        { id: "sellerGrossPrice", el: dom.sellerGrossPrice },
+        { id: "sellerName", el: dom.sellerName },
+        { id: "productName", el: dom.productName }
+      ];
+
+      required.forEach(item => {
+        const val = item.el.value.trim();
+        const errEl = document.getElementById(`err_${item.id}`);
+
+        let isFieldValid = true;
+        if (!val) isFieldValid = false;
+        if (item.id === "sellerGrossPrice" && (parseFloat(val) === 0 || isNaN(parseFloat(val)))) isFieldValid = false;
+
+        if (!isFieldValid) {
+          item.el.classList.add("input-error");
+          if (errEl) errEl.classList.remove("hidden");
+          valid = false;
+        } else {
+          item.el.classList.remove("input-error");
+          if (errEl) errEl.classList.add("hidden");
+        }
+      });
+      return valid;
+    }
+
+    function compute() {
+      const isValid = validate();
+
+      // If empty/invalid, just zero out everything visually but don't error
+      if (!isValid) {
+        dom.pillCheck.innerHTML = "بانتظار الإدخال...";
+        dom.pillCheck.className = "chip text-[11px] text-muted border-border bg-gray-50";
+        // Clear outputs
+        [dom.outBeforeGross, dom.outDiscountGross, dom.outAfterGross,
+        dom.outNetAfter, dom.outVatAfter, dom.outCommission,
+        dom.outFinalCustomer, dom.outSellerPayout, dom.outCheck].forEach(el => el && (el.textContent = "0"));
+        dom.outExplain1.textContent = "—";
+        return;
+      }
+
+      const o = opts();
+      const vf = vatFactor();
+
+      const unitGross = ratFromDecimal(dom.sellerGrossPrice.value);
+      const qty = clampInt(dom.qty.value, 0, 1_000_000);
+      const lineBeforeGross = unitGross.mul(new Rat(BigInt(qty), 1n));
+
+      // Seller discount
+      let discGross = Rat.zero();
+      const active = dom.discountActive.value === "yes";
+      const minQty = clampInt(dom.minQty.value, 1, 1_000_000);
+
+      if (active && qty >= minQty) {
+        if (dom.discountType.value === "percent") {
+          const p = ratFromPercent(dom.discountValue.value);
+          discGross = lineBeforeGross.mul(p);
+        } else {
+          discGross = ratFromDecimal(dom.discountValue.value);
+        }
+
+        if (dom.discountCap.value.trim() !== "") {
+          const cap = ratFromDecimal(dom.discountCap.value);
+          discGross = discGross.min(cap);
+        }
+
+        discGross = discGross.min(lineBeforeGross);
+      }
+
+      const lineAfterGross = lineBeforeGross.sub(discGross); // Value the Seller wants (after their own discount)
+
+      // Logic Update: Commission is ADDED on top of Seller Price (Markup)
+      // Customer Price = SellerPrice + (SellerPrice * Comm%)
+      const commRate = ratFromPercent(dom.commissionRate.value);
+      const commissionVal = lineAfterGross.mul(commRate);
+
+      const finalCustomerPrice = lineAfterGross.add(commissionVal);
+
+      // Seller Payout: Is simply the LineAfterGross (since comm is added on top)
+      const sellerPayout = lineAfterGross;
+
+      // Breakdown of the SELLER'S Price (Net/VAT)
+      // Usually used for Seller's Invoice logic
+      const lineAfterNet = lineAfterGross.div(vf);
+      const lineAfterVAT = lineAfterGross.sub(lineAfterNet);
+
+      // Check
+      const check = lineBeforeGross.sub(discGross).sub(lineAfterGross);
+
+      dom.outBeforeGross.textContent = formatMoney(lineBeforeGross, o);
+      dom.outDiscountGross.textContent = formatMoney(discGross, o);
+      dom.outAfterGross.textContent = formatMoney(lineAfterGross, o);
+
+      dom.outCommission.textContent = formatMoney(commissionVal, o);
+      if (dom.outFinalCustomer) dom.outFinalCustomer.textContent = formatMoney(finalCustomerPrice, o);
+
+      dom.outNetAfter.textContent = formatMoney(lineAfterNet, o);
+      dom.outVatAfter.textContent = formatMoney(lineAfterVAT, o);
+
+      dom.outSellerPayout.textContent = formatMoney(sellerPayout, o);
+
+      dom.outCheck.textContent = formatMoney(check, o);
+
+      const ok = check.isZero();
+      dom.pillCheck.innerHTML = ok
+        ? `جاهز <i class="ph ph-check-circle text-good"></i>`
+        : `خطأ <i class="ph ph-x-circle text-bad"></i>`;
+      dom.pillCheck.className = "chip text-[11px] " + (ok
+        ? "text-good border-good/30 bg-good/5"
+        : "text-bad border-bad/30 bg-bad/5");
+
+      // Explanation
+      const exNet = unitGross.div(vf);
+      dom.outExplain1.textContent =
+        `سعر التاجر (${unitGross.toDecimal(6, "cut")}) + عمولة (${commissionVal.div(new Rat(BigInt(qty || 1), 1n)).toDecimal(6, "cut")}) = سعر العميل (${finalCustomerPrice.div(new Rat(BigInt(qty || 1), 1n)).toDecimal(6, "cut")})`;
+    }
+
+    function reset() {
+      // Zero/Empty initialization
+      dom.vatRate.value = "15";
+      dom.commissionRate.value = "0";
+
+      dom.rounded2.value = "no";
+      dom.decimals.value = "6";
+      dom.currency.value = "SAR";
+
+      dom.sellerName.value = "";
+      dom.productName.value = "";
+      dom.sellerGrossPrice.value = ""; // Empty to force validation
+      dom.qty.value = "1";
+
+      dom.discountActive.value = "no";
+      dom.discountType.value = "percent";
+      dom.discountValue.value = "0";
+      dom.discountCap.value = "";
+      dom.minQty.value = "1";
+      dom.notes.value = "";
+
+      // Clear validation state
+      document.querySelectorAll(".input-error").forEach(el => el.classList.remove("input-error"));
+      document.querySelectorAll(".error-msg").forEach(el => el.classList.add("hidden"));
+
+      compute();
+    }
+
+    function demo() {
+      // Fill valid data
+      dom.vatRate.value = "15";
+      dom.commissionRate.value = "15";
+      dom.sellerName.value = "متجر الأناقة";
+      dom.productName.value = "طقم رسمي فاخر";
+      dom.sellerGrossPrice.value = "100"; // The example 100
+      dom.qty.value = "1";
+
+      dom.discountActive.value = "no"; // Simple case first
+      dom.discountType.value = "percent";
+      dom.discountValue.value = "10";
+
+      compute();
+    }
+
+    function exportIt() {
+      if (!validate()) {
+        alert("الرجاء تعبئة الحقول الإلزامية أولاً");
+        return;
+      }
+      const o = opts();
+      const vf = vatFactor();
+
+      const unitGross = ratFromDecimal(dom.sellerGrossPrice.value);
+      const qty = clampInt(dom.qty.value, 0, 1_000_000);
+      const beforeGross = unitGross.mul(new Rat(BigInt(qty), 1n));
+
+      let discGross = Rat.zero();
+      const active = dom.discountActive.value === "yes";
+      const minQty = clampInt(dom.minQty.value, 1, 1_000_000);
+
+      if (active && qty >= minQty) {
+        if (dom.discountType.value === "percent") discGross = beforeGross.mul(ratFromPercent(dom.discountValue.value));
+        else discGross = ratFromDecimal(dom.discountValue.value);
+
+        if (dom.discountCap.value.trim() !== "") {
+          discGross = discGross.min(ratFromDecimal(dom.discountCap.value));
+        }
+        discGross = discGross.min(beforeGross);
+      }
+
+      const afterGross = beforeGross.sub(discGross);
+
+      const commRate = ratFromPercent(dom.commissionRate.value);
+      const commissionVal = afterGross.mul(commRate);
+      const finalCustomer = afterGross.add(commissionVal);
+      const sellerPayout = afterGross;
+
+      const afterNet = afterGross.div(vf);
+      const afterVat = afterGross.sub(afterNet);
+
+      const rows = [{
+        SellerName: dom.sellerName.value,
+        ProductName: dom.productName.value,
+        UnitGrossInput: dom.sellerGrossPrice.value,
+        Qty: String(qty),
+        DiscountActive: dom.discountActive.value,
+        DiscountType: dom.discountType.value,
+        DiscountValue: dom.discountValue.value,
+        DiscountCap: dom.discountCap.value,
+        MinQty: dom.minQty.value,
+        VATRate: dom.vatRate.value,
+        CommissionRate: dom.commissionRate.value,
+
+        BeforeGross: beforeGross.toDecimal(12, "cut"),
+        SellerDiscountGross: discGross.toDecimal(12, "cut"),
+
+        SellerPriceAfterDisc: afterGross.toDecimal(12, "cut"), // What Seller wants
+        CommissionAdded: commissionVal.toDecimal(12, "cut"),
+        FinalCustomerPrice: finalCustomer.toDecimal(12, "cut"),
+
+        SellerNet: afterNet.toDecimal(12, "cut"),
+        SellerVAT: afterVat.toDecimal(12, "cut"),
+        SellerPayout: sellerPayout.toDecimal(12, "cut"),
+
+        DisplayRounded2: o.rounded2 ? "YES" : "NO",
+        DisplayDecimals: String(o.decimals),
+        Notes: dom.notes.value
+      }];
+
+      exportCSV("product_pricing.csv",
+        Object.keys(rows[0]),
+        rows
+      );
+    }
+
+    // events
+    ["input", "change"].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (e.target.closest("input,select")) compute();
+      });
+    });
+
+    dom.btnReset.addEventListener("click", reset);
+    dom.btnDemo.addEventListener("click", demo);
+    dom.btnCSV.addEventListener("click", exportIt);
+    dom.btnPrint.addEventListener("click", () => window.print());
+
+    reset();
+  </script>
+</body>
+
+</html>

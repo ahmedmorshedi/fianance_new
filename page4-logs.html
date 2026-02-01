@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Ahmed Mourshedy | سجل العمليات</title>
+  <link rel="stylesheet" href="./dist/output.css"/>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .logs-table th, .logs-table td { padding: 0.5rem; }
+    .logs-table th { white-space: nowrap; }
+    .logs-items th, .logs-items td { padding: 0.45rem; }
+    .order-details summary { list-style: none; }
+    .order-details summary::-webkit-details-marker { display: none; }
+    .order-details-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      font-size: 11px;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .order-details-summary:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .order-details-count {
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+    .order-items-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .order-items-grid { min-width: 860px; display: flex; flex-direction: column; gap: 8px; }
+    .order-items-header {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr 0.6fr 1fr 1.1fr 1fr 1fr 1.1fr;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      font-size: 11px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+    .order-items-row {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr 0.6fr 1fr 1.1fr 1fr 1fr 1.1fr;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #eef2f7;
+      background: #ffffff;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+      align-items: center;
+    }
+    .order-items-row:nth-child(even) { background: #f9fafb; }
+    .order-items-name { font-weight: 600; color: #111827; }
+    .order-items-sub { font-size: 11px; color: #6b7280; }
+    .order-items-money { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-weight: 600; }
+
+  </style>
+</head>
+<body class="bg-bg text-text min-h-screen">
+  <div class="container max-w-[1760px] w-[96vw] mx-auto p-6 flex flex-col gap-4">
+    <section class="card-base">
+      <div class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+        <h2 class="font-bold text-sm m-0">سجل العمليات</h2>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnRefresh"><i class="ph ph-arrows-clockwise"></i> تحديث</button>
+          <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnLogout"><i class="ph ph-sign-out"></i> خروج</button>
+        </div>
+      </div>
+      <div class="p-4 flex flex-col gap-4">
+        <div class="rounded-2xl border border-border bg-white p-3 flex flex-col md:flex-row gap-2 items-start md:items-end">
+          <div class="flex-1 w-full">
+            <label class="block text-xs font-medium text-muted mb-1.5" for="logSearch">بحث برقم الطلب أو الرمز التعريفي</label>
+            <input id="logSearch" type="text" class="input-base" placeholder="مثال: 20260129-08573949 أو UUID" />
+          </div>
+          <div class="flex gap-2 w-full md:w-auto">
+            <button class="btn-primary px-4 py-2 text-sm w-full md:w-auto" id="btnSearch"><i class="ph ph-magnifying-glass"></i> بحث</button>
+            <button class="btn-secondary px-4 py-2 text-sm w-full md:w-auto" id="btnClearSearch"><i class="ph ph-x"></i> مسح</button>
+          </div>
+        </div>
+        <div id="logsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        <div id="logsTableWrap" class="overflow-x-auto rounded-lg border border-border bg-white">
+          <table class="w-full text-sm logs-table">
+            <thead class="bg-gray-50/80">
+              <tr>
+                <th>رقم الطلب (ID)</th>
+                <th>الرمز التعريفي للطلب</th>
+                <th>التاريخ</th>
+                <th>إجمالي المنتجات (Gross)</th>
+                <th>المجموع الفرعي للمنتجات (Net)</th>
+                <th>ضريبة المنتجات (VAT)</th>
+                <th>خصم البائع</th>
+                <th>خصم كوبون السلة</th>
+                <th>خصم كوبون المنتج</th>
+                <th>العمولة بعد كوبون السلة</th>
+                <th>الشحن</th>
+                <th>الخدمة</th>
+                <th>فاتورة العمولة والخدمة</th>
+                <th>مستحق التاجر بعد الكوبونات</th>
+                <th>ما دفعه العميل</th>
+                <th>تفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody" class="divide-y divide-border bg-white"></tbody>
+          </table>
+        </div>
+        <div id="logsPagination" class="flex items-center justify-between gap-2">
+          <button class="btn-secondary px-3 py-1.5 text-xs" id="btnPrevPage"><i class="ph ph-arrow-right"></i> السابق</button>
+          <div id="pageInfo" class="text-xs text-muted">صفحة 1 من 1</div>
+          <button class="btn-secondary px-3 py-1.5 text-xs" id="btnNextPage">التالي <i class="ph ph-arrow-left"></i></button>
+        </div>
+        <div id="logsStatus" class="text-xs text-muted"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { renderAppShell } from "./app-shell.js";
+    import { supabase, requireUser, clearCurrentUser } from "./supabase-client.js";
+
+    const user = requireUser("./login.html");
+    renderAppShell({
+      active: "logs",
+      title: "سجل العمليات",
+      subtitle: "عرض كل الطلبات المحفوظة مع ملخصات دقيقة وتفاصيل البنود."
+    });
+
+    const $ = (id) => document.getElementById(id);
+    const logsBody = $("logsTableBody");
+    const logsSummary = $("logsSummary");
+    const logsStatus = $("logsStatus");
+    const logSearch = $("logSearch");
+    const btnSearch = $("btnSearch");
+    const btnClearSearch = $("btnClearSearch");
+    const btnPrevPage = $("btnPrevPage");
+    const btnNextPage = $("btnNextPage");
+    const pageInfo = $("pageInfo");
+
+    const PAGE_SIZE = 10;
+    let currentPage = 1;
+    let currentQuery = "";
+    let searchTimer = null;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    const fmt = (v) => {
+      const n = Number(v ?? 0);
+      const val = Number.isFinite(n) ? n : 0;
+      return `${val.toFixed(2)} SAR`;
+    };
+    const safeNumber = (v) => {
+      const n = Number(v ?? 0);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const getVatFactor = (order) => {
+      const rate = safeNumber(order?.settings?.vatRate ?? order?.vat_rate ?? 0);
+      return 1 + (rate / 100);
+    };
+
+    const getProdSubNet = (order) => {
+      const directRaw = order?.prod_sub_net;
+      if (directRaw !== null && directRaw !== undefined && directRaw !== "") {
+        const direct = Number(directRaw);
+        if (Number.isFinite(direct)) return direct;
+      }
+      const gross = safeNumber(order?.prod_gross);
+      const vf = getVatFactor(order);
+      if (!Number.isFinite(vf) || vf <= 0) return 0;
+      return gross / vf;
+    };
+
+    const getProdVat = (order) => {
+      const directRaw = order?.prod_vat;
+      if (directRaw !== null && directRaw !== undefined && directRaw !== "") {
+        const direct = Number(directRaw);
+        if (Number.isFinite(direct)) return direct;
+      }
+      const gross = safeNumber(order?.prod_gross);
+      const net = getProdSubNet(order);
+      return gross - net;
+    };
+
+    function card(label, value) {
+      return `
+        <div class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm">
+          <div class="text-[11px] text-muted mb-1.5">${label}</div>
+          <div class="font-mono text-sm font-bold">${value}</div>
+        </div>
+      `;
+    }
+
+    function renderSummary(orders) {
+      if (!orders.length) {
+        logsSummary.innerHTML = card("عدد الطلبات", "0");
+        return;
+      }
+
+      const totals = orders.reduce((acc, o) => {
+        acc.customer += safeNumber(o.customer_paid_gross);
+        acc.merchant += safeNumber(o.merchant_due_gross);
+        acc.commission += safeNumber(o.comm_gross);
+        acc.shipping += safeNumber(o.shipping_gross);
+        acc.merchantCoupon += safeNumber(o.merchant_coupon_discount_gross);
+        acc.prodSubNet += getProdSubNet(o);
+        acc.prodVat += getProdVat(o);
+        return acc;
+      }, { customer: 0, merchant: 0, commission: 0, shipping: 0, merchantCoupon: 0, prodSubNet: 0, prodVat: 0 });
+
+      const latest = orders[0]?.order_code || orders[0]?.order_id || "-";
+      logsSummary.innerHTML = [
+        card("عدد الطلبات", String(orders.length)),
+        card("أحدث رمز تعريفي", latest),
+        card("إجمالي ما دفعه العملاء", fmt(totals.customer)),
+        card("إجمالي مستحقات التجار", fmt(totals.merchant)),
+        card("إجمالي العمولات بعد كوبون السلة", fmt(totals.commission)),
+        card("إجمالي الشحن", fmt(totals.shipping)),
+        card("إجمالي خصم كوبون المنتج", fmt(totals.merchantCoupon)),
+        card("إجمالي المجموع الفرعي للمنتجات (Net)", fmt(totals.prodSubNet)),
+        card("إجمالي ضريبة المنتجات (VAT)", fmt(totals.prodVat))
+      ].join("");
+    }
+
+    function renderItems(items = []) {
+      if (!items.length) return '<div class="text-xs text-muted">?? ???? ????.</div>';
+      return `
+        <div class="order-items-scroll">
+          <div class="order-items-grid">
+            <div class="order-items-header">
+              <div>??????</div>
+              <div>??????</div>
+              <div>??????</div>
+              <div>??? ??????</div>
+              <div>??? ??? ??????</div>
+              <div>???????</div>
+              <div>??? ???????</div>
+              <div>?????? ??????</div>
+            </div>
+            ${items.map(it => `
+              <div class="order-items-row">
+                <div>
+                  <div class="order-items-name">${it.name || "-"}</div>
+                </div>
+                <div class="order-items-sub">${it.seller_name || "-"}</div>
+                <div>${it.qty || 0}</div>
+                <div class="order-items-money">${fmt(it.unit_gross)}</div>
+                <div class="order-items-money">${fmt(it.after_seller_gross)}</div>
+                <div class="order-items-money">${fmt(it.commission_gross)}</div>
+                <div class="order-items-money">${fmt(it.coupon_share_gross)}</div>
+                <div class="order-items-money text-accent">${fmt(it.customer_pays_gross)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRows(orders) {
+      if (!orders.length) {
+        logsBody.innerHTML = `
+          <tr>
+            <td colspan="16" class="text-center text-muted p-4">لا توجد سجلات بعد.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      logsBody.innerHTML = orders.map(o => `
+        <tr>
+          <td class="font-mono text-[11px]">${o.id || "-"}</td>
+          <td class="font-mono text-accent font-bold">${o.order_code || o.order_id || "-"}</td>
+          <td>${new Date(o.created_at || Date.now()).toLocaleString("ar-EG")}</td>
+          <td class="font-mono">${fmt(o.prod_gross)}</td>
+          <td class="font-mono">${fmt(getProdSubNet(o))}</td>
+          <td class="font-mono">${fmt(getProdVat(o))}</td>
+          <td class="font-mono">${fmt(o.seller_discount_gross)}</td>
+          <td class="font-mono">${fmt(o.coupon_discount_gross)}</td>
+          <td class="font-mono">${fmt(o.merchant_coupon_discount_gross)}</td>
+          <td class="font-mono">${fmt(o.comm_gross)}</td>
+          <td class="font-mono">${fmt(o.shipping_gross)}</td>
+          <td class="font-mono">${fmt(o.fees_gross)}</td>
+          <td class="font-mono">${fmt(o.invoice_comm_service)}</td>
+          <td class="font-mono">${fmt(o.merchant_due_gross)}</td>
+          <td class="font-mono">${fmt(o.customer_paid_gross)}</td>
+          <td>
+            <details class="mt-1">
+              <summary class="cursor-pointer text-xs text-accent">عرض البنود</summary>
+              <div class="mt-2">${renderItems(o.items || [])}</div>
+            </details>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPagination(totalCount) {
+      const totalPages = Math.max(1, Math.ceil((totalCount || 0) / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (pageInfo) pageInfo.textContent = `صفحة ${currentPage} من ${totalPages}`;
+      if (btnPrevPage) btnPrevPage.disabled = currentPage <= 1;
+      if (btnNextPage) btnNextPage.disabled = currentPage >= totalPages;
+    }
+
+    function buildSearchOr(rawQuery) {
+      const safeQuery = (rawQuery || "").replace(/,/g, " ").trim();
+      if (!safeQuery) return "";
+      const parts = [
+        `order_code.eq.${safeQuery}`,
+        `order_id.eq.${safeQuery}`
+      ];
+      if (UUID_RE.test(safeQuery)) {
+        parts.unshift(`id.eq.${safeQuery}`);
+      }
+      return parts.join(",");
+    }
+
+    async function loadSummary(query) {
+      let sumQuery = supabase
+        .from("order_logs")
+        .select("prod_gross, prod_sub_net, prod_vat, settings, merchant_due_gross, comm_gross, shipping_gross, customer_paid_gross, merchant_coupon_discount_gross, order_code")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      const orFilter = buildSearchOr(query);
+      if (orFilter) {
+        sumQuery = sumQuery.or(orFilter);
+      }
+
+      const { data, error } = await sumQuery;
+      if (error) return;
+      renderSummary(data || []);
+    }
+
+    async function loadOrders() {
+      logsStatus.textContent = "جارٍ تحميل السجلات...";
+      const from = (currentPage - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      let listQuery = supabase
+        .from("order_logs")
+        .select("*", { count: "exact" })
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
+      const orFilter = buildSearchOr(currentQuery);
+      if (orFilter) {
+        listQuery = listQuery.or(orFilter);
+      }
+
+      const { data, error, count } = await listQuery;
+
+      if (error) {
+        logsStatus.textContent = error.message || "تعذر تحميل السجلات.";
+        return;
+      }
+      await loadSummary(currentQuery);
+      renderRows(data || []);
+      renderPagination(count || 0);
+      logsStatus.textContent = "";
+    }
+
+    function runSearch() {
+      currentQuery = (logSearch?.value || "").trim();
+      currentPage = 1;
+      loadOrders();
+    }
+
+    function scheduleSearch() {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        runSearch();
+      }, 350);
+    }
+
+    $("btnRefresh").addEventListener("click", loadOrders);
+    $("btnLogout").addEventListener("click", () => {
+      clearCurrentUser();
+      window.location.href = "./login.html";
+    });
+    if (btnSearch) btnSearch.addEventListener("click", runSearch);
+    if (btnClearSearch) btnClearSearch.addEventListener("click", () => {
+      if (logSearch) logSearch.value = "";
+      currentQuery = "";
+      currentPage = 1;
+      loadOrders();
+    });
+    if (logSearch) {
+      logSearch.addEventListener("input", scheduleSearch);
+      logSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runSearch();
+      });
+    }
+    if (btnPrevPage) btnPrevPage.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        loadOrders();
+      }
+    });
+    if (btnNextPage) btnNextPage.addEventListener("click", () => {
+      currentPage += 1;
+      loadOrders();
+    });
+
+    loadOrders();
+  </script>
+</body>
+</html>

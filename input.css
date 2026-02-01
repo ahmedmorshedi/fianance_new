@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+    --color-bg: #f6f8ff;
+    --color-bg2: #eef2ff;
+    --color-card: #ffffff;
+    --color-text: #0f172a;
+    --color-muted: #64748b;
+    --color-border: #e5e7eb;
+    --color-accent: #4f46e5;
+    --color-accent2: #06b6d4;
+    --color-good: #16a34a;
+    --color-bad: #dc2626;
+    --color-warn: #f59e0b;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans Arabic, Noto Sans, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+
+    --radius-lg: 18px;
+
+    --shadow-DEFAULT: 0 18px 45px rgba(15, 23, 42, .10);
+    --shadow-sm: 0 10px 20px rgba(15, 23, 42, .08);
+}
+
+@layer base {
+    body {
+        @apply text-text font-sans;
+        background:
+            radial-gradient(1100px 650px at 18% 10%, rgba(79, 70, 229, .14), transparent 60%),
+            radial-gradient(1100px 650px at 85% 0%, rgba(6, 182, 212, .12), transparent 60%),
+            linear-gradient(180deg, var(--color-bg), var(--color-bg2));
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+}
+
+@layer components {
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-accent to-[#6366f1] text-white font-bold text-xs py-2.5 px-3 rounded-[14px] hover:shadow-lg transition-shadow cursor-pointer border border-transparent no-underline;
+        box-shadow: 0 12px 20px rgba(79, 70, 229, 0.18);
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 bg-white border border-border text-text font-bold text-xs py-2.5 px-3 rounded-[14px] hover:bg-gray-50 transition-colors cursor-pointer no-underline shadow-sm;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 bg-white border border-red-200 text-bad font-bold text-xs py-2.5 px-3 rounded-[14px] hover:bg-red-50 transition-colors cursor-pointer no-underline;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-full border border-border bg-white text-xs text-muted shadow-sm;
+    }
+
+    .card-base {
+        @apply bg-card border border-border rounded-lg shadow-DEFAULT overflow-hidden;
+    }
+
+    .input-base {
+        @apply h-11 rounded-lg border border-border bg-white text-text px-3 text-sm outline-none focus:border-accent focus:ring-4 focus:ring-accent/10 transition-all w-full placeholder:text-gray-400;
+    }
+
+    .input-error {
+        @apply border-bad focus:border-bad focus:ring-bad/10 bg-red-50 text-bad;
+    }
+
+    .input-helper {
+        @apply text-[11px] text-muted mt-1.5 leading-tight;
+    }
+
+    .error-msg {
+        @apply text-[11px] text-bad mt-1.5 font-medium hidden;
+    }
+
+    /* Select specific fix */
+    select.input-base {
+        @apply bg-no-repeat bg-[right_0.75rem_center] pr-8;
+        /* Reserve space for arrow if customized later, or standard appearance */
+        background-color: #fff;
+    }
+}

@@ -1,0 +1,146 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Ahmed Mourshedy | المتاجر الإلكترونية</title>
+  <link rel="stylesheet" href="./dist/output.css"/>
+  <style>
+    .home-hero {
+      position: relative;
+    }
+    .home-profile {
+      width: 200px;
+    }
+    .home-profile img {
+      width: 180px;
+      height: 140px;
+      border-radius: 16px;
+      object-fit: contain;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .flag-egypt {
+      width: 80px;
+      height: 50px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+    }
+    @media (min-width: 1024px) {
+      .home-hero {
+        padding-left: 240px;
+      }
+      .home-profile {
+        position: absolute;
+        left: 16px;
+        top: 16px;
+      }
+    }
+  </style>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-bg text-text min-h-screen">
+  <div class="container max-w-7xl mx-auto p-6 flex flex-col gap-4">
+    <section class="home-hero grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-4 bg-gradient-to-br from-indigo-50/50 to-cyan-50/50 rounded-lg border border-border p-4 shadow-sm">
+      <div class="home-profile bg-white/90 border border-border rounded-2xl shadow-sm p-3 flex flex-col items-center text-center">
+        <img src="./photopersonal.png" alt="Ahmed Mourshedy" loading="lazy" />
+        <div class="mt-3 text-sm font-bold">احمد مرشدي</div>
+        <div class="text-[11px] text-muted">منفذ الفكرة ومصمم النظام</div>
+        <div class="mt-2 flex justify-center">
+          <img src="./image.png" alt="علم مصر" class="flag-egypt" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-4 p-1">
+        <div class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-full text-xs shadow-sm w-max">
+           <i class="ph ph-seal-check text-good text-lg"></i>
+           منصة Ahmed Mourshedy | المتاجر الإلكترونية بشكل عام</div>
+        <h1 class="text-2xl font-bold leading-normal">واجهة موحّدة لتسعير المنتج، السلة/الدفع، والاسترجاعات</h1>
+        <p class="text-muted text-sm leading-7">
+          اختبر VAT، الخصومات، الكوبونات، العمولات، والشحن في واجهة واحدة.
+          حسابات Exact أو تقريبية حسب اختيارك، مع تصدير CSV لكل حالة.
+        </p>
+        <div class="flex gap-2.5 flex-wrap">
+          <a class="btn-primary" href="./page1-product-pricing.html"><i class="ph ph-tag"></i> تسعير المنتج</a>
+          <a class="btn-secondary" href="./page2-checkout.html"><i class="ph ph-shopping-cart"></i> السلة/الدفع</a>
+          <a class="btn-secondary" href="./page3-refunds.html"><i class="ph ph-arrow-u-up-left"></i> الاسترجاعات</a>
+        </div>
+        <div class="flex gap-2 flex-wrap mt-2">
+          <div class="chip"><i class="ph ph-calculator"></i> حسابات دقيقة</div>
+          <div class="chip"><i class="ph ph-file-csv"></i> CSV جاهز</div>
+          <div class="chip"><i class="ph ph-translate"></i> واجهة عربية</div>
+        </div>
+      </div>
+      <div class="grid gap-2.5 content-start">
+        <!-- Metric Cards -->
+         <div class="p-3 border border-border rounded-xl bg-white shadow-sm">
+            <div class="text-xs text-muted mb-1.5 font-medium">تسعير المنتج</div>
+            <div class="font-mono font-bold text-text">Gross / Net / VAT</div>
+            <div class="text-xs text-muted mt-1.5 flex items-center gap-1"><i class="ph ph-percent"></i> خصم نسبة/قيمة + حدود</div>
+         </div>
+         <div class="p-3 border border-border rounded-xl bg-white shadow-sm">
+            <div class="text-xs text-muted mb-1.5 font-medium">السلة + الدفع</div>
+            <div class="font-mono font-bold text-text">Subtotal + VAT = Total</div>
+            <div class="text-xs text-muted mt-1.5 flex items-center gap-1"><i class="ph ph-receipt"></i> كوبون، عمولة، شحن</div>
+         </div>
+         <div class="p-3 border border-border rounded-xl bg-white shadow-sm">
+            <div class="text-xs text-muted mb-1.5 font-medium">الاسترجاع</div>
+            <div class="font-mono font-bold text-text">منتج + عمولة + شحن</div>
+            <div class="text-xs text-muted mt-1.5 flex items-center gap-1"><i class="ph ph-arrow-counter-clockwise"></i> استرجاع نسبي</div>
+         </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <article class="p-4 flex flex-col gap-2.5 bg-gradient-to-b from-white to-[rgba(255,255,255,0.9)] rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow">
+        <div class="font-extrabold text-[15px] flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent"><i class="ph ph-tag text-lg"></i></div>
+            تسعير المنتج
+        </div>
+        <p class="m-0 text-muted text-xs leading-relaxed flex-1">تحويل السعر بين Gross/Net مع خصومات مرنة وتصدير CSV.</p>
+        <a class="btn-primary w-fit text-xs" href="./page1-product-pricing.html">فتح الصفحة <i class="ph ph-arrow-left"></i></a>
+      </article>
+      <article class="p-4 flex flex-col gap-2.5 bg-gradient-to-b from-white to-[rgba(255,255,255,0.9)] rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow">
+        <div class="font-extrabold text-[15px] flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-accent2/10 flex items-center justify-center text-accent2"><i class="ph ph-shopping-cart text-lg"></i></div>
+            السلة/الدفع
+        </div>
+        <p class="m-0 text-muted text-xs leading-relaxed flex-1">كوبونات، عمولة، شحن، رسوم، مع تحقق فوري أن Subtotal+VAT=Total.</p>
+        <a class="btn-primary w-fit text-xs" href="./page2-checkout.html">فتح الصفحة <i class="ph ph-arrow-left"></i></a>
+      </article>
+      <article class="p-4 flex flex-col gap-2.5 bg-gradient-to-b from-white to-[rgba(255,255,255,0.9)] rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow">
+        <div class="font-extrabold text-[15px] flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600"><i class="ph ph-arrow-u-up-left text-lg"></i></div>
+            الاسترجاعات
+        </div>
+        <p class="m-0 text-muted text-xs leading-relaxed flex-1">استرجاع نسبي مع سياسة عمولة، ورسوم شحن منفصلة، وتصدير CSV.</p>
+        <a class="btn-primary w-fit text-xs" href="./page3-refunds.html">فتح الصفحة <i class="ph ph-arrow-left"></i></a>
+      </article>
+    </section>
+
+    <section class="p-4 card-base">
+      <div class="font-extrabold text-lg mb-1.5">لماذا هذا الحل ؟</div>
+      <p class="text-muted">
+        كل الصفحات تشترك في محرك حساب دقيق، مع دعم الأرقام الكبيرة، وعدد منازل مخصص، ووضع التقريب أو القطع.
+        استخدم هذه اللوحة كمرجع ثابت أثناء اختبار الفواتير، ضريبة القيمة المضافة، الكوبونات، والاسترجاعات.
+      </p>
+    </section>
+  </div>
+
+<script type="module">
+  import { renderAppShell } from "./app-shell.js";
+  import { requireUser } from "./supabase-client.js";
+
+  requireUser("./login.html");
+  renderAppShell({
+    active: "home",
+    title: "الرئيسية",
+    subtitle: "دخول سريع لكل حالات الاختبار: تسعير المنتج، السلة/الدفع، والاسترجاعات."
+  });
+</script>
+</body>
+</html>

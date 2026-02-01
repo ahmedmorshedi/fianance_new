@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>تسجيل الدخول | Ahmed Mourshedy</title>
+  <link rel="stylesheet" href="./dist/output.css"/>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .login-card {
+      max-width: 520px;
+      margin: 12vh auto 0;
+    }
+  </style>
+</head>
+<body class="bg-bg text-text min-h-screen">
+  <div class="container max-w-7xl mx-auto p-6">
+    <section class="card-base login-card">
+      <div class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+        <h2 class="font-bold text-sm m-0">تسجيل الدخول</h2>
+        <span class="chip text-[11px]">اسم فقط</span>
+      </div>
+      <div class="p-4 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1.5" for="userName">اكتب اسمك</label>
+          <input id="userName" type="text" class="input-base" placeholder="مثال: احمد مرشدي" />
+        </div>
+        <button id="btnLogin" class="btn-primary w-fit"><i class="ph ph-sign-in"></i> دخول</button>
+        <div id="loginStatus" class="text-xs text-muted"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { supabase, setCurrentUser, getRedirectPath } from "./supabase-client.js";
+
+    const $ = (id) => document.getElementById(id);
+    const status = $("loginStatus");
+    const input = $("userName");
+    const btn = $("btnLogin");
+
+    async function login() {
+      const name = (input.value || "").trim();
+      if (!name) {
+        status.textContent = "اكتب اسمك أولاً.";
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = "جارٍ تسجيل الدخول...";
+      try {
+        const { data: existing, error: findError } = await supabase
+          .from("users")
+          .select("id,name")
+          .eq("name", name)
+          .limit(1)
+          .maybeSingle();
+
+        if (findError) throw findError;
+
+        let user = existing;
+        if (!user) {
+          const id = crypto.randomUUID();
+          const { error: insertError } = await supabase
+            .from("users")
+            .insert({ id, name });
+          if (insertError) throw insertError;
+          user = { id, name };
+        }
+
+        setCurrentUser(user);
+        const redirect = getRedirectPath("./index.html");
+        window.location.href = redirect;
+      } catch (err) {
+        status.textContent = err?.message || "تعذر تسجيل الدخول.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    btn.addEventListener("click", login);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ahmed Mourshedy | الاسترجاعات</title>
+  <link rel="stylesheet" href="./dist/output.css" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="bg-bg text-text min-h-screen">
+  <div class="container max-w-7xl mx-auto p-6 flex flex-col gap-4">
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-4">
+      <!-- Settings -->
+      <section class="card-base">
+        <div
+          class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+          <h2 class="font-bold text-sm m-0">إعدادات الاسترجاع + سياسة العمولة</h2>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnPrint"><i class="ph ph-printer"></i>
+              طباعة</button>
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnLoad"><i class="ph ph-download-simple"></i>
+              تحميل الدفع</button>
+            <button class="btn-secondary py-1.5 px-2.5 text-[11px]" id="btnReset"><i
+                class="ph ph-arrow-counter-clockwise"></i> ضبط</button>
+            <button class="btn-primary py-1.5 px-2.5 text-[11px]" id="btnCSV"><i class="ph ph-file-csv"></i>
+              CSV</button>
+          </div>
+        </div>
+        <div class="p-4 flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="vatRate">VAT % (يُحمّل تلقائيًا)</label>
+              <input id="vatRate" inputmode="decimal" type="text" placeholder="15" value="15"
+                class="input-base bg-gray-50 text-gray-500" readonly />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="commissionRate">نسبة العمولة % (يُحمّل
+                تلقائيًا)</label>
+              <input id="commissionRate" inputmode="decimal" type="text" placeholder="15" value="15"
+                class="input-base bg-gray-50 text-gray-500" readonly />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="rounded2">عرض الأرقام مقربة
+                لرقمين؟</label>
+              <select id="rounded2" class="input-base">
+                <option value="no" selected>لا (عرض Exact)</option>
+                <option value="yes">نعم (2 decimals)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="decimals">عدد المنازل عند عدم
+                التقريب</label>
+              <input id="decimals" inputmode="numeric" type="text" placeholder="6" value="6" class="input-base" />
+            </div>
+          </div>
+
+          <div class="h-px bg-border my-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="refundCommissionPolicy">هل يتم استرجاع
+                العمولة مع استرجاع المنتج؟</label>
+              <select id="refundCommissionPolicy" class="input-base">
+                <option value="yes" selected>نعم (ترجع عمولة المنتج المسترجع)</option>
+                <option value="no">لا (لا ترجع العمولة)</option>
+              </select>
+              <div class="input-helper">حسب سياسة المنصة/وقت الاسترجاع</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="policyNote">سياسة/ملاحظة (اختياري)</label>
+              <input id="policyNote" type="text" placeholder="مثال: العمولة لا تُسترجع بعد انتهاء مدة الاسترجاع"
+                class="input-base" />
+            </div>
+          </div>
+
+          <div class="h-px bg-border my-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="refundShippingGross">استرجاع الشحن (Gross
+                شامل VAT)</label>
+              <input id="refundShippingGross" inputmode="decimal" type="text" placeholder="0" value="0"
+                class="input-base" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5" for="refundFeesGross">استرجاع الرسوم الأخرى
+                (Gross شامل VAT)</label>
+              <input id="refundFeesGross" inputmode="decimal" type="text" placeholder="0" value="0"
+                class="input-base" />
+            </div>
+          </div>
+
+          <div class="mt-2 text-xs text-muted leading-relaxed bg-blue-50/50 p-3 rounded-lg border border-blue-100/50">
+            <strong class="text-accent block mb-1">✅ منطق الاسترجاع (Commission on Top):</strong>
+            <ul class="list-disc list-inside space-y-1">
+              <li>سعر المنتج = شامل ضريبته (وهو مستحق التاجر).</li>
+              <li>العمولة = تُحسب كنسبة إضافية (شامل ضريبتها) ويدفعها العميل فوق السعر.</li>
+              <li>عند الاسترجاع: يتم استرجاع قيمة المنتج، والعمولة (حسب السياسة)، والشحن.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <section class="card-base h-fit">
+        <div
+          class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/50 to-cyan-50/50 border-b border-border flex-wrap">
+          <h2 class="font-bold text-sm m-0">ملخص الاسترجاعات (Refund Summary)</h2>
+          <div class="flex gap-2 flex-wrap">
+            <span class="chip bg-orange-50 text-orange-600 border-orange-200">Refund</span>
+            <span class="chip text-[11px]" id="pillLoaded">حالة: غير محمّل</span>
+          </div>
+        </div>
+        <div class="p-4 flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">استرجاع المنتجات (Gross)</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refProdGross">0</div>
+            </div>
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">ضريبة المنتجات المسترجعة</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refProdVAT">0</div>
+            </div>
+
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">استرجاع العمولة (Gross)</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refCommGross">0</div>
+            </div>
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">ضريبة العمولة المسترجعة</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refCommVAT">0</div>
+            </div>
+
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">استرجاع شحن ورسوم (Gross)</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refShipFees">0</div>
+            </div>
+            <div
+              class="border border-border rounded-xl p-3 bg-gradient-to-b from-white to-slate-50 shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">إجمالي المبلغ المسترجع للعميل</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_refTotal">0</div>
+            </div>
+
+            <div
+              class="col-span-1 sm:col-span-2 border border-border rounded-xl p-3 bg-white shadow-sm flex flex-col gap-1">
+              <div class="text-[11px] text-muted">إجمالي الطلب الأصلي (ما دفعه العميل)</div>
+              <div class="font-mono text-sm font-bold text-text dir-ltr text-right" id="k_baseGrand">0</div>
+            </div>
+            <div
+              class="col-span-1 sm:col-span-2 border border-accent/20 rounded-xl p-3 bg-accent/5 shadow-sm flex flex-col gap-1 relative overflow-hidden">
+              <div class="text-[11px] text-muted z-10">صافي المدفوع بعد الاسترجاع (Net Paid)</div>
+              <div class="font-mono text-lg font-bold text-accent dir-ltr text-right z-10" id="k_netAfter">0</div>
+            </div>
+
+            <!-- Pending Balances (Enterprise) -->
+            <div id="statusBox"
+              class="col-span-1 sm:col-span-2 mt-2 p-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 flex flex-col gap-2">
+              <div class="flex justify-between items-center text-xs font-bold text-gray-700">
+                <span>الأرصدة المعلقة (Pending Balances)</span>
+                <span
+                  class="text-[10px] font-normal text-muted bg-white px-2 py-0.5 rounded border border-gray-200">Refund
+                  Window Active</span>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col">
+                  <span class="text-[10px] text-muted">Admin Pending Comm.</span>
+                  <span class="font-mono text-sm font-bold text-orange-600 dir-ltr text-right"
+                    id="k_pendingComm">0</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[10px] text-muted">Seller Pending Payout</span>
+                  <span class="font-mono text-sm font-bold text-blue-600 dir-ltr text-right"
+                    id="k_pendingSeller">0</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-muted leading-tight mt-1">
+                * تظل هذه الأرصدة معلقة حتى انتهاء مدة الاسترجاع، ثم تتحول إلى "Available".
+              </div>
+            </div>
+
+          </div>
+
+          <div class="h-px bg-border my-1"></div>
+          <div class="text-xs text-muted leading-relaxed italic" id="noteBox">—</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Refund Items -->
+    <section class="card-base mt-2">
+      <div
+        class="flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-gray-50 to-white border-b border-border">
+        <h2 class="font-bold text-sm m-0">بنود الاسترجاع (حدد الكميات المسترجعة)</h2>
+        <div class="text-xs text-muted">بعد التحميل من صفحة الدفع ستظهر المنتجات هنا تلقائيًا</div>
+      </div>
+      <div class="p-4">
+        <div class="overflow-x-auto rounded-lg border border-border shadow-sm">
+          <table class="w-full min-w-[1000px] text-sm text-left rtl:text-right divide-y divide-border">
+            <thead class="bg-gray-50/50">
+              <tr>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">التاجر</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider">المنتج</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[100px]">الكمية</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[130px]">سعر الوحدة</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[130px]">Line Gross</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[130px]">عمولة؟</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[120px]">مسترجع (Qty)</th>
+                <th class="p-3 font-medium text-xs text-muted uppercase tracking-wider w-[300px]">تفصيل الاسترجاع (مالي)
+                </th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody" class="divide-y divide-border bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="text-xs text-center text-muted mt-2 mb-6">
+      ✅ دقة عالية: لا يوجد تقريب في الحسابات، والتقريب “عرض فقط”.
+      إذا تحتاج إضافة “Partial amount refund” (استرجاع بقيمة وليس بكمية) أضيفه فورًا.
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { renderAppShell } from "./app-shell.js";
+    import { requireUser } from "./supabase-client.js";
+
+    requireUser("./login.html");
+    import { Rat, ratFromDecimal, ratFromPercent, clampInt, formatMoney, exportCSV, loadJSON, getLastOrder, Logger, isRefundEligible } from "./utils.js";
+
+    Logger.log("PAGE_VIEW", { page: "refunds" });
+
+    renderAppShell({
+      active: "refunds",
+      title: "الاسترجاعات (Refunds)",
+      subtitle: "تحميل الطلب من صفحة الدفع، ثم تحديد الكميات المسترجعة، وحساب Refund للمنتج والعمولة والضريبة والشحن/الرسوم مع CSV."
+    });
+
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "material_finance_checkout_state_v2";
+
+    const dom = {
+      vatRate: $("vatRate"),
+      commissionRate: $("commissionRate"),
+      rounded2: $("rounded2"),
+      decimals: $("decimals"),
+
+      refundCommissionPolicy: $("refundCommissionPolicy"),
+      policyNote: $("policyNote"),
+      refundShippingGross: $("refundShippingGross"),
+      refundFeesGross: $("refundFeesGross"),
+
+      btnPrint: $("btnPrint"),
+      btnLoad: $("btnLoad"),
+      btnReset: $("btnReset"),
+      btnCSV: $("btnCSV"),
+
+      pillLoaded: $("pillLoaded"),
+      statusBox: $("statusBox"),
+
+      k_refProdGross: $("k_refProdGross"),
+      k_refProdVAT: $("k_refProdVAT"),
+      k_refCommGross: $("k_refCommGross"),
+      k_refCommVAT: $("k_refCommVAT"),
+      k_refShipFees: $("k_refShipFees"),
+      k_refTotal: $("k_refTotal"),
+      k_baseGrand: $("k_baseGrand"),
+      k_netAfter: $("k_netAfter"),
+
+      k_pendingComm: $("k_pendingComm"),
+      k_pendingSeller: $("k_pendingSeller"),
+
+      noteBox: $("noteBox"),
+      itemsBody: $("itemsBody"),
+    };
+    // ... [Rest of DOM] ...
+
+    // State
+    let currentOrder = null;
+
+    // cache output nodes per row
+    const rowCache = new Map();
+    let sellers = [];
+    let lines = [];
+    let baseGrandTotal = Rat.zero();
+
+    function opts() {
+      return {
+        rounded2: dom.rounded2.value === "yes",
+        decimals: Math.max(0, Math.min(30, parseInt(dom.decimals.value, 10) || 6)),
+        currency: "SAR"
+      };
+    }
+
+    function formatSavedAt(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleString();
+    }
+
+    function vf() {
+      return Rat.one().add(ratFromPercent(dom.vatRate.value));
+    }
+    function cr() {
+      return ratFromPercent(dom.commissionRate.value);
+    }
+
+    function reset() {
+      dom.vatRate.value = "15";
+      dom.commissionRate.value = "15";
+      dom.rounded2.value = "no";
+      dom.decimals.value = "6";
+
+      dom.refundCommissionPolicy.value = "yes";
+      dom.policyNote.value = "";
+      dom.refundShippingGross.value = "0";
+      dom.refundFeesGross.value = "0";
+
+      sellers = [];
+      lines = [];
+      baseGrandTotal = Rat.zero();
+      dom.itemsBody.innerHTML = "";
+      rowCache.clear();
+
+      dom.pillLoaded.textContent = "حالة: غير محمّل";
+      dom.pillLoaded.className = "chip bg-red-50 text-red-600 border-red-200";
+
+      updateStatusBox(null);
+      paint();
+    }
+
+    function buildLinesFromCheckout(state) {
+      const vfactor = Rat.one().add(ratFromPercent(state.settings?.vatRate ?? "15"));
+      const commRate = ratFromPercent(state.settings?.commissionRate ?? "15");
+
+      const useCoupon = (state.settings?.useCoupon ?? "no") === "yes";
+      const eligibleOnly = (state.settings?.couponEligibleOnly ?? "yes") === "yes";
+      const couponType = state.settings?.couponType ?? "percent";
+      const couponValue = ratFromDecimal(state.settings?.couponValue ?? "0");
+      const couponCap = (state.settings?.couponCap ?? "").trim() === "" ? null : ratFromDecimal(state.settings.couponCap);
+      const couponMin = (state.settings?.couponMin ?? "").trim() === "" ? null : ratFromDecimal(state.settings.couponMin);
+
+      const sellersArr = Array.isArray(state.sellers) ? state.sellers : [];
+      const sellerNameById = new Map(sellersArr.map(s => [s.id, s.name]));
+
+      const itemsArr = Array.isArray(state.items) ? state.items : [];
+
+      const pre = itemsArr.map(it => {
+        const qty = clampInt(it.qty, 0, 1_000_000);
+        const unitGross = ratFromDecimal(it.unitGross);
+        const before = unitGross.mul(new Rat(BigInt(qty), 1n));
+
+        let sellerDisc = Rat.zero();
+        if (it.sellerDiscType === "percent") sellerDisc = before.mul(ratFromPercent(it.sellerDiscValue));
+        else if (it.sellerDiscType === "fixed") sellerDisc = ratFromDecimal(it.sellerDiscValue);
+        sellerDisc = sellerDisc.min(before);
+
+        const afterSeller = before.sub(sellerDisc);
+        const couponBaseEligible = eligibleOnly ? !!it.couponEligible : true;
+        const commissionApplies = (!it.returnable) || (!!it.returnWindowEnded);
+
+        return {
+          id: it.id,
+          sellerId: it.sellerId,
+          sellerName: sellerNameById.get(it.sellerId) || "تاجر",
+          name: it.name || "",
+          unitGrossStr: it.unitGross,
+          unitGross,
+          qty,
+          couponBaseEligible,
+          commissionApplies,
+          before,
+          afterSeller,
+        };
+      });
+
+      const eligibleSum = pre.reduce((s, l) => l.couponBaseEligible ? s.add(l.afterSeller) : s, Rat.zero());
+
+      let couponDisc = Rat.zero();
+      if (useCoupon && !eligibleSum.isZero()) {
+        let raw = Rat.zero();
+        if (couponType === "percent") raw = eligibleSum.mul(ratFromPercent(state.settings.couponValue));
+        else raw = couponValue;
+
+        if (couponMin && eligibleSum.cmp(couponMin) < 0) raw = Rat.zero();
+        raw = raw.min(eligibleSum);
+        if (couponCap) raw = raw.min(couponCap);
+        couponDisc = raw;
+      }
+
+      const finalLines = pre.map(l => {
+        let share = Rat.zero();
+        if (useCoupon && l.couponBaseEligible && !eligibleSum.isZero() && !couponDisc.isZero()) {
+          share = couponDisc.mul(l.afterSeller).div(eligibleSum);
+        }
+        const lineGrossFinal = l.afterSeller.sub(share);
+
+        return {
+          ...l,
+          lineGrossFinal,
+          refundQty: 0
+        };
+      });
+
+      const prodGross = finalLines.reduce((s, l) => s.add(l.lineGrossFinal), Rat.zero());
+      const commGross = finalLines.reduce((s, l) => l.commissionApplies ? s.add(l.lineGrossFinal.mul(commRate)) : s, Rat.zero());
+      const totalGross = prodGross.add(commGross);
+
+      const shippingGross = ratFromDecimal(state.settings?.shippingGross ?? "0");
+      const feesGross = ratFromDecimal(state.settings?.feesGross ?? "0");
+
+      const grand = totalGross.add(shippingGross).add(feesGross);
+
+      return { finalLines, grand };
+    }
+
+    function rebuildTable() {
+      dom.itemsBody.innerHTML = "";
+      rowCache.clear();
+
+      for (const l of lines) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><div>${escapeHtml(l.sellerName)}</div></div></td>
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><div>${escapeHtml(l.name)}</div></div></td>
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><div class="mono">${l.qty}</div></div></td>
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><div class="mono">${escapeHtml(l.unitGrossStr)}</div></div></td>
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><div class="mono" data-out="lg">0</div></div></td>
+        <td class="p-2 align-top"><div class="flex flex-col gap-1 text-xs"><span class="chip text-[10px] ${l.commissionApplies ? 'text-good border-good/30 bg-good/5' : 'text-warn border-warn/30 bg-warn/5'}">${l.commissionApplies ? 'نعم' : 'لا'}</span></div></td>
+        <td class="p-2 align-top">
+          <div class="flex flex-col gap-1">
+            <input data-id="${l.id}" data-field="refundQty" inputmode="numeric" type="text" placeholder="0" value="${l.refundQty}" class="input-base h-9 text-center text-xs border-accent focus:border-accent focus:ring-accent/20 font-bold"/>
+            <div class="text-[10px] text-muted text-center">Max: ${l.qty}</div>
+          </div>
+        </td>
+        <td class="p-2 align-top">
+          <div class="flex flex-col gap-1 bg-gray-50/50 p-2 rounded border border-gray-100">
+            <div class="text-[10px] flex justify-between"><span>منتج مسترجع:</span> <span class="font-mono font-bold" data-out="rp">0</span></div>
+            <div class="text-[10px] text-muted flex justify-between"><span>عمولة مسترجعة:</span> <span class="font-mono font-bold" data-out="rc">0</span></div>
+            <div class="text-[10px] text-muted flex justify-between"><span>إجمالي مسترجع لهذا البند:</span> <span class="font-mono font-bold" data-out="rv">0</span></div>
+          </div>
+        </td>
+      `;
+        dom.itemsBody.appendChild(tr);
+
+        rowCache.set(l.id, {
+          outLineGross: tr.querySelector('[data-out="lg"]'),
+          outRp: tr.querySelector('[data-out="rp"]'),
+          outRc: tr.querySelector('[data-out="rc"]'),
+          outRv: tr.querySelector('[data-out="rv"]'),
+        });
+      }
+    }
+
+    function computeRefund() {
+      const o = opts();
+      const vfactor = vf();
+      const commRate = cr();
+
+      const refundComm = dom.refundCommissionPolicy.value === "yes";
+      const refundShip = ratFromDecimal(dom.refundShippingGross.value);
+      const refundFees = ratFromDecimal(dom.refundFeesGross.value);
+
+      let refProdGross = Rat.zero();
+      let refProdVat = Rat.zero();
+      let refCommGross = Rat.zero();
+      let refCommVat = Rat.zero();
+
+      for (const l of lines) {
+        const qty = l.qty;
+        const rq = clampInt(l.refundQty, 0, qty);
+        const frac = qty > 0 ? new Rat(BigInt(rq), BigInt(qty)) : Rat.zero();
+
+        const lineGross = l.lineGrossFinal;
+        const refundLineGross = lineGross.mul(frac);
+
+        const refundLineNet = refundLineGross.div(vfactor);
+        const refundLineVat = refundLineGross.sub(refundLineNet);
+
+        refProdGross = refProdGross.add(refundLineGross);
+        refProdVat = refProdVat.add(refundLineVat);
+
+        // Commission
+        let lineCommGross = Rat.zero();
+        if (l.commissionApplies) lineCommGross = lineGross.mul(commRate);
+
+        let refundCommGrossLine = Rat.zero();
+        if (refundComm && l.commissionApplies) {
+          refundCommGrossLine = lineCommGross.mul(frac);
+        }
+
+        const refundCommNet = refundCommGrossLine.div(vfactor);
+        const refundCommVatLine = refundCommGrossLine.sub(refundCommNet);
+
+        refCommGross = refCommGross.add(refundCommGrossLine);
+        refCommVat = refCommVat.add(refundCommVatLine);
+
+        // paint row
+        const cache = rowCache.get(l.id);
+        if (cache) {
+          cache.outLineGross.textContent = formatMoney(lineGross, o);
+          cache.outRp.textContent = formatMoney(refundLineGross, o);
+          cache.outRc.textContent = formatMoney(refundCommGrossLine, o);
+          // Show Total Refund for this line (Product + Commission)
+          cache.outRv.textContent = formatMoney(refundLineGross.add(refundCommGrossLine), o);
+        }
+      }
+
+      const refShipFees = refundShip.add(refundFees);
+      const totalRefund = refProdGross.add(refCommGross).add(refShipFees);
+      const netAfter = baseGrandTotal.sub(totalRefund);
+
+      // --- Pending Balance Logic ---
+
+      let pendingComm = Rat.zero();
+      let pendingSeller = Rat.zero();
+
+      const isEligible = currentOrder ? isRefundEligible(currentOrder) : false;
+
+      // Base Totals (from page load)
+      // Note: totalCommGross is the Commission calculated on top ONLY for commissionable items
+      const totalCommGross = lines.reduce((s, l) => l.commissionApplies ? s.add(l.lineGrossFinal.mul(commRate)) : s, Rat.zero());
+      const totalProdGross = lines.reduce((s, l) => s.add(l.lineGrossFinal), Rat.zero());
+
+      if (isEligible) {
+        pendingComm = totalCommGross.sub(refCommGross);
+        pendingSeller = totalProdGross.sub(refProdGross);
+      }
+
+      return {
+        refProdGross, refProdVat,
+        refCommGross, refCommVat,
+        refShipFees, totalRefund,
+        netAfter,
+        pendingComm,
+        pendingSeller,
+        isEligible
+      };
+    }
+
+    function updateStatusBox(order) {
+      const box = dom.statusBox;
+      if (!box) return;
+      if (!order) {
+        // Reset state
+        const statusSpan = box.querySelector('span.bg-white');
+        if (statusSpan) {
+          statusSpan.textContent = "—";
+          statusSpan.className = "text-[10px] font-normal text-muted bg-white px-2 py-0.5 rounded border border-gray-200";
+        }
+        if (dom.k_pendingComm) dom.k_pendingComm.textContent = "0";
+        if (dom.k_pendingSeller) dom.k_pendingSeller.textContent = "0";
+        box.classList.add("opacity-50", "grayscale");
+        return;
+      }
+
+      const elig = isRefundEligible(order);
+      const statusSpan = box.querySelector('span.bg-white');
+
+      if (elig && order.status === "Paid") {
+        statusSpan.textContent = `Refund Window Active (Ends: ${new Date(order.refundWindow?.end).toLocaleDateString()})`;
+        statusSpan.className = "text-[10px] font-normal text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-200";
+      } else if (order.status === "Paid") {
+        statusSpan.textContent = "Refund Window Closed (Settled)";
+        statusSpan.className = "text-[10px] font-normal text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-200";
+      } else {
+        statusSpan.textContent = order.status;
+        statusSpan.className = "text-[10px] font-normal text-gray-600 bg-gray-50 px-2 py-0.5 rounded border border-gray-200";
+      }
+    }
+
+    function paint() {
+      const o = opts();
+      const r = computeRefund();
+
+      dom.k_refProdGross.textContent = formatMoney(r.refProdGross, o);
+      dom.k_refProdVAT.textContent = formatMoney(r.refProdVat, o);
+      dom.k_refCommGross.textContent = formatMoney(r.refCommGross, o);
+      dom.k_refCommVAT.textContent = formatMoney(r.refCommVat, o);
+      dom.k_refShipFees.textContent = formatMoney(r.refShipFees, o);
+      dom.k_refTotal.textContent = formatMoney(r.totalRefund, o);
+
+      dom.k_baseGrand.textContent = formatMoney(baseGrandTotal, o);
+      dom.k_netAfter.textContent = formatMoney(r.netAfter, o);
+
+      // Update Pending
+      if (dom.k_pendingComm && dom.k_pendingSeller) {
+        if (r.isEligible) {
+          dom.k_pendingComm.textContent = formatMoney(r.pendingComm, o);
+          dom.k_pendingSeller.textContent = formatMoney(r.pendingSeller, o);
+          dom.statusBox.classList.remove("opacity-50", "grayscale");
+        } else {
+          dom.k_pendingComm.textContent = "0 (Settled)";
+          dom.k_pendingSeller.textContent = "0 (Settled)";
+          dom.statusBox.classList.add("opacity-50", "grayscale");
+        }
+      }
+
+      dom.noteBox.textContent = dom.policyNote.value.trim() ? dom.policyNote.value.trim() : "—";
+    }
+
+    function loadFromCheckout() {
+      // 1. Try to load the LAST COMPLETED ORDER first (Enterprise flow)
+      let state = getLastOrder();
+      let source = "Latest Order";
+
+      // 2. Fallback to draft state if no order
+      if (!state) {
+        state = loadJSON(STORAGE_KEY);
+        source = "Draft State";
+      }
+
+      if (!state) {
+        alert("لا توجد طلبات محفوظة ولا حالة مؤقتة. الرجاء إتمام طلب في صفحة الدفع.");
+        Logger.log("LOAD_FAILED", { reason: "no_data" }, "warn");
+        return;
+      }
+
+      currentOrder = state;
+      Logger.log("DATA_LOADED", { source, orderId: state.id });
+
+      // pull VAT/commission
+      dom.vatRate.value = state.settings?.vatRate ?? "15";
+      dom.commissionRate.value = state.settings?.commissionRate ?? "15";
+      dom.rounded2.value = state.settings?.rounded2 ?? "no";
+      dom.decimals.value = state.settings?.decimals ?? "6";
+
+      // build lines
+      const { finalLines, grand } = buildLinesFromCheckout(state);
+      lines = finalLines;
+      baseGrandTotal = grand;
+
+      // UI state
+      const stamp = formatSavedAt(state.createdAt || state.savedAt);
+      dom.pillLoaded.textContent = `${source}: ${stamp}`;
+      dom.pillLoaded.className = "chip bg-green-50 text-green-600 border-green-200";
+
+      updateStatusBox(state);
+      rebuildTable();
+      paint();
+    }
+
+    // Auto-load if available (Enterprise requirement)
+    setTimeout(() => {
+      if (getLastOrder() || loadJSON(STORAGE_KEY)) {
+        loadFromCheckout();
+      }
+    }, 500);
+
+    // CSV Export
+    function exportRefundCSV() {
+      const r = computeRefund();
+      const vfactor = vf();
+      const commRate = cr();
+      const refundComm = dom.refundCommissionPolicy.value === "yes";
+
+      const headers = [
+        "SellerName", "ProductName", "Qty", "RefundQty", "UnitGross",
+        "LineGrossFinal", "CommissionApplies", "RefundCommissionPolicy",
+        "RefundProductGross", "RefundProductVAT",
+        "RefundCommissionGross", "RefundCommissionVAT",
+        "RefundTotalLine"
+      ];
+
+      const rows = lines.map(l => {
+        const rq = clampInt(l.refundQty, 0, l.qty);
+        const frac = l.qty > 0 ? new Rat(BigInt(rq), BigInt(l.qty)) : Rat.zero();
+
+        const lineGross = l.lineGrossFinal;
+        const refundProdGross = lineGross.mul(frac);
+        const refundProdVat = refundProdGross.sub(refundProdGross.div(vfactor));
+
+        const lineCommGross = l.commissionApplies ? lineGross.mul(commRate) : Rat.zero();
+        const refundCommGross = (refundComm && l.commissionApplies) ? lineCommGross.mul(frac) : Rat.zero();
+        const refundCommVat = refundCommGross.sub(refundCommGross.div(vfactor));
+
+        const totalLine = refundProdGross.add(refundCommGross);
+
+        return {
+          SellerName: l.sellerName,
+          ProductName: l.name,
+          Qty: String(l.qty),
+          RefundQty: String(rq),
+          UnitGross: l.unitGrossStr,
+          LineGrossFinal: lineGross.toDecimal(12, "cut"),
+          CommissionApplies: String(!!l.commissionApplies),
+          RefundCommissionPolicy: refundComm ? "YES" : "NO",
+          RefundProductGross: refundProdGross.toDecimal(12, "cut"),
+          RefundProductVAT: refundProdVat.toDecimal(12, "cut"),
+          RefundCommissionGross: refundCommGross.toDecimal(12, "cut"),
+          RefundCommissionVAT: refundCommVat.toDecimal(12, "cut"),
+          RefundTotalLine: totalLine.toDecimal(12, "cut")
+        };
+      });
+
+      exportCSV("refunds_items.csv", headers, rows);
+
+      const sumHeaders = ["Metric", "Value"];
+      const sumRows = [
+        { Metric: "BaseGrandTotalGross", Value: baseGrandTotal.toDecimal(12, "cut") },
+        { Metric: "RefundProductsGross", Value: r.refProdGross.toDecimal(12, "cut") },
+        { Metric: "RefundProductsVAT", Value: r.refProdVat.toDecimal(12, "cut") },
+        { Metric: "RefundCommissionGross", Value: r.refCommGross.toDecimal(12, "cut") },
+        { Metric: "RefundCommissionVAT", Value: r.refCommVat.toDecimal(12, "cut") },
+        { Metric: "RefundShippingGross", Value: ratFromDecimal(dom.refundShippingGross.value).toDecimal(12, "cut") },
+        { Metric: "RefundFeesGross", Value: ratFromDecimal(dom.refundFeesGross.value).toDecimal(12, "cut") },
+        { Metric: "RefundShippingFeesGross", Value: r.refShipFees.toDecimal(12, "cut") },
+        { Metric: "TotalRefundGross", Value: r.totalRefund.toDecimal(12, "cut") },
+        { Metric: "NetPaidAfterRefundGross", Value: r.netAfter.toDecimal(12, "cut") }
+      ];
+
+      exportCSV("refunds_summary.csv", sumHeaders, sumRows);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // Events
+    dom.btnLoad.onclick = loadFromCheckout;
+    dom.btnCSV.onclick = exportRefundCSV;
+    dom.btnReset.onclick = reset;
+    dom.btnPrint.onclick = () => window.print();
+
+    dom.itemsBody.addEventListener("input", (e) => {
+      const el = e.target.closest('input[data-field="refundQty"]');
+      if (!el) return;
+      const id = el.getAttribute("data-id");
+
+      lines = lines.map(l => {
+        if (l.id !== id) return l;
+        return { ...l, refundQty: clampInt(el.value, 0, l.qty) };
+      });
+
+      paint();
+    });
+
+    ["input", "change"].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (e.target.closest("#vatRate,#commissionRate,#rounded2,#decimals,#refundCommissionPolicy,#refundShippingGross,#refundFeesGross,#policyNote")) paint();
+      });
+    });
+
+    // init
+    reset();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110" role="img" aria-labelledby="title">
+  <title>Matryal</title>
+  <rect width="320" height="110" rx="14" fill="#1f2431"/>
+  <text x="28" y="68" fill="#ffffff" font-family="Poppins, 'Segoe UI Black', 'Arial Black', Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="4">MATRYAL</text>
+  <path fill="#c0693d" d="M90 80h160l-18 14H90z"/>
+  <path fill="#c0693d" d="M250 80h26l-18 14z"/>
+</svg>
